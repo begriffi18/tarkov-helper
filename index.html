@@ -406,7 +406,7 @@ function pairs(test,count){return options("gun",g=>!/toy|flare|signal/i.test(g.n
 const gunSlots=(c,count)=>[["Weapon",c&&c.gun],["Ammo ("+count+" rounds)",c&&{g:{name:c.ammo.a.c+" "+c.ammo.a.n},o:c.ammo.o,price:c.ammo.price*count,extra:"pen "+c.ammo.a.p+", "+L[tier(c.ammo.a)]}]];
 const meds=()=>[["Med kit",options("medkit")[0]],["Painkiller",options("painkiller")[0]]];
 const vests=min=>options("armor").filter(x=>x.cls>=min),rigs=()=>options("rig",g=>!g.offers.some(o=>o.cls>0)),
- smallPacks=()=>options("backpack",g=>g.cap>=10&&g.cap<=22);
+ smallPacks=()=>options("backpack",g=>g.cap>=8&&g.cap<=22);
 function build(st){
  if(st.id==="pistol"){const c=options("gun",g=>/^(handgun|revolver-pistol)$/.test(g.sub)&&!/toy/i.test(g.name)).map(x=>{const r=rounds_(calOf(x.g.cal,x.g.name)).sort((a,b)=>a.price-b.price)[0];return r&&{gun:x,ammo:r,total:x.price+r.price*30}}).filter(Boolean).sort((a,b)=>a.total-b.total)[0];return gunSlots(c,30)}
  if(st.id==="smg")return [...gunSlots(pairs(g=>g.sub==="smg",90)[0],90),["Light armor",vests(2)[0]],...meds()];
@@ -416,7 +416,7 @@ function build(st){
  // Rotating: up to a dozen affordable weapons, stepping one a day and one per press.
  const pool=pairs(g=>g.sub&&!/^(handgun|revolver-pistol)$/.test(g.sub),90).filter(c=>c.ok&&c.gun.price<=90000).slice(0,12),
   turn=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)+spin,at=l=>l.length?l[turn%Math.min(l.length,4)]:undefined;
- return [...gunSlots(pool[turn%(pool.length||1)],90),["Armor",at(vests(3))||vests(2)[0]],["Rig",at(rigs())],["Backpack",at(options("backpack",g=>g.cap>=12))],...meds()]}
+ return [...gunSlots(pool[turn%(pool.length||1)],90),["Armor",at(vests(3))||vests(2)[0]],["Rig",at(rigs())],["Backpack",at(options("backpack",g=>g.cap>=8))],...meds()]}
 function drawRec(){const bar=$("levels"),box=$("loads");
  const traders=[...new Set(GEAR.flatMap(g=>g.offers.map(o=>o.trader)))].filter(t=>!/^(Ref|Fence|Lightkeeper|BTR)/.test(t)).sort();
  bar.querySelectorAll(".tl").forEach(x=>x.remove());
