@@ -282,6 +282,8 @@ function matchSteps(rows,sections){const found={},heads=sections.map(x=>wordsOf(
    if(score>top+.001){top=score;best=[i]}else if(score&&score>top-.001)best.push(i)});
   if(best.length){const i=best.find(i=>i>=last)??best[best.length-1];found[r.key]={i,exact:true};last=i}
   else if(sections[last])found[r.key]={i:last,exact:false}}
+ // "Ensure access to X" only groups the steps under it, so show the first of those.
+ rows.forEach((r,i)=>{const sub=rows[i+1];if(/^Ensure access/.test(r.text)&&sub&&sub.depth>r.depth&&found[sub.key])found[r.key]=found[sub.key]});
  return found}
 async function showStep(box,page,c,r){box.textContent="Loading this step from the wiki…";
  try{const sections=await guide(page),m=matchSteps(c.rows,sections)[r.key],sec=m&&sections[m.i];
