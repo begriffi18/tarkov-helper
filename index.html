@@ -158,7 +158,7 @@ async function load(m){
  const cls=i=>{const b=baseOf(i);return Math.max(0,...[i,b,...(i.containsItems||[]).map(c=>c&&I.items[c.item&&c.item.id||c.item]),...(b.containsItems||[]).map(c=>c&&I.items[c.item&&c.item.id||c.item])].map(x=>x&&x.properties&&+x.properties.class||0))};
  for(const i of V(I.items)){if(!offers[i.id])continue;const b=baseOf(i),p=b.properties||{},t=p.propertiesType||"",y=b.types||[];
   const kind=t==="ItemPropertiesWeapon"||y.includes("gun")?"gun":t==="ItemPropertiesHelmet"?"helmet":t==="ItemPropertiesArmor"?"armor":t==="ItemPropertiesChestRig"||y.includes("rig")?"rig":t==="ItemPropertiesBackpack"||y.includes("backpack")?"backpack":y.includes("headphones")?"headset":t==="ItemPropertiesMedKit"?"medkit":t==="ItemPropertiesPainkiller"?"painkiller":"";
-  if(!kind)continue;const g=gear[b.id]||(gear[b.id]={name:tr(ie,b.name),kind,cal:p.caliber||"",w:b.width||0,cap:+p.capacity||0,pistol:(b.categories||[]).some(c=>{const x=I.itemCategories&&I.itemCategories[c.id||c];return !!x&&/^(handgun|revolver-pistol)$/.test(x.normalizedName)}),offers:[]});
+  if(!kind)continue;const g=gear[b.id]||(gear[b.id]={name:tr(ie,b.name),kind,cal:p.caliber||"",w:b.width||0,cap:+p.capacity||0,sub:(b.categories||[]).map(c=>{const x=I.itemCategories&&I.itemCategories[c.id||c];return x?x.normalizedName:""}).find(n=>/^(smg|handgun|revolver-pistol|assault-rifle|assault-carbine|shotgun|marksman-rifle|sniper-rifle|machinegun)$/.test(n))||"",offers:[]});
   for(const o of offers[i.id])g.offers.push({...o,preset:i!==b,cls:cls(i)})}
  // Guns, armor and helmets are sold as assembled builds; list those under the base item too.
  for(const id in gear){const g=gear[id];if(!offers[id]&&g.offers.length)offers[id]=g.offers}
@@ -394,27 +394,29 @@ function rounds_(cal){return A.filter(a=>a.c===cal&&a.offers&&a.offers.some(usab
 const rank=a=>"gbyr".indexOf(tier(a));
 // Cheapest item of at least this class; if none, the cheapest of the highest class on sale.
 function armored(list,min){if(!list.length)return null;const top=Math.min(min,Math.max(...list.map(x=>x.cls)));return list.find(x=>x.cls>=top)}
-const STYLES=[{name:"Naked pistol run",note:"The cheapest pistol and 30 rounds. No armor, rig or backpack.",pistol:true},
- {name:"Cheapest run",note:"Lose it and not care.",armor:2,helmet:0,pack:0,headset:false,ammo:"cheap"},
- {name:"Budget",note:"Cheap, with class 3 protection and better rounds.",armor:3,helmet:2,pack:20,headset:true,ammo:"cheapgood"},
- {name:"Best available",note:"The best rounds and protection your traders sell.",armor:5,helmet:4,pack:25,headset:true,ammo:"best"}];
-function build(st){if(st.pistol){const best=options("gun",g=>g.pistol&&!/toy/i.test(g.name)).map(x=>{const r=rounds_(calOf(x.g.cal,x.g.name)).sort((a,b)=>a.price-b.price)[0];return r&&{gun:x,ammo:r,total:x.price+r.price*30}}).filter(Boolean).sort((a,b)=>a.total-b.total)[0];
-  return [["Weapon",best&&best.gun],["Ammo (30 rounds)",best&&{g:{name:best.ammo.a.c+" "+best.ammo.a.n},o:best.ammo.o,price:best.ammo.price*30,extra:"pen "+best.ammo.a.p+", "+L[tier(best.ammo.a)]}]]}
- const guns=options("gun",g=>g.w>=3).map(x=>{const r=rounds_(calOf(x.g.cal,x.g.name));if(!r.length)return null;
-   const good=r.filter(v=>rank(v.a)<3).sort((a,b)=>a.price-b.price);
-   const ammo=st.ammo==="best"?[...r].sort((a,b)=>rank(a.a)-rank(b.a)||b.a.p-a.a.p)[0]:st.ammo==="cheapgood"&&good.length?good[0]:[...r].sort((a,b)=>a.price-b.price)[0];
-   return {...x,ammo}}).filter(Boolean);
- if(st.ammo==="cheapgood")guns.sort((a,b)=>(rank(a.ammo.a)===3)-(rank(b.ammo.a)===3)||a.price-b.price);
- if(st.ammo==="best")guns.sort((a,b)=>rank(a.ammo.a)-rank(b.ammo.a)||b.ammo.a.p-a.ammo.a.p||a.price-b.price);
- const gun=guns[0],vest=armored([...options("armor"),...options("rig",g=>g.offers.some(o=>o.cls>0))].sort((a,b)=>a.price-b.price).filter(x=>x.cls>0),st.armor);
- const slots=[["Weapon",gun],["Ammo (90 rounds)",gun&&{g:{name:gun.ammo.a.c+" "+gun.ammo.a.n},o:gun.ammo.o,price:gun.ammo.price*90,extra:"pen "+gun.ammo.a.p+", "+L[tier(gun.ammo.a)]}],
-  [vest&&vest.g.kind==="rig"?"Armored rig":"Armor",vest]];
- if(!vest||vest.g.kind!=="rig")slots.push(["Rig",options("rig",g=>!g.offers.some(o=>o.cls>0))[0]]);
- if(st.helmet)slots.push(["Helmet",armored(options("helmet").filter(x=>x.cls>0),st.helmet)]);
- const packs=options("backpack");slots.push(["Backpack",packs.find(x=>x.g.cap>=st.pack)||packs[packs.length-1]]);
- if(st.headset)slots.push(["Headset",options("headset")[0]]);
- slots.push(["Med kit",options("medkit")[0]],["Painkiller",options("painkiller")[0]]);
- return slots}
+const STYLES=[{id:"pistol",name:"Naked pistol run",note:"The cheapest pistol and 30 rounds. No armor, rig or backpack."},
+ {id:"smg",name:"SMG run",note:"A cheap SMG with light armor. No rig or backpack."},
+ {id:"aks",name:"AKS run",note:"A short AK (or the closest thing on sale) with light armor, a rig and a small backpack."},
+ {id:"rotate",name:"Rotating pick",note:"A different weapon each day. Press Show another to change it now."}];
+let spin=0;
+// Cheapest weapon-and-ammo pairs. Rounds with 25+ pen win; if none are sold, the highest pen on sale.
+function pairs(test,count){return options("gun",g=>!/toy|flare|signal/i.test(g.name)&&test(g)).map(x=>{const r=rounds_(calOf(x.g.cal,x.g.name));if(!r.length)return null;
+  const good=r.filter(v=>rank(v.a)<3).sort((a,b)=>a.price-b.price),ammo=good[0]||r.sort((a,b)=>b.a.p-a.a.p||a.price-b.price)[0];
+  return {gun:x,ammo,ok:!!good.length,total:x.price+ammo.price*count}}).filter(Boolean).sort((a,b)=>b.ok-a.ok||a.total-b.total)}
+const gunSlots=(c,count)=>[["Weapon",c&&c.gun],["Ammo ("+count+" rounds)",c&&{g:{name:c.ammo.a.c+" "+c.ammo.a.n},o:c.ammo.o,price:c.ammo.price*count,extra:"pen "+c.ammo.a.p+", "+L[tier(c.ammo.a)]}]];
+const meds=()=>[["Med kit",options("medkit")[0]],["Painkiller",options("painkiller")[0]]];
+const vests=min=>options("armor").filter(x=>x.cls>=min),rigs=()=>options("rig",g=>!g.offers.some(o=>o.cls>0)),
+ smallPacks=()=>options("backpack",g=>g.cap>=10&&g.cap<=22);
+function build(st){
+ if(st.id==="pistol"){const c=options("gun",g=>/^(handgun|revolver-pistol)$/.test(g.sub)&&!/toy/i.test(g.name)).map(x=>{const r=rounds_(calOf(x.g.cal,x.g.name)).sort((a,b)=>a.price-b.price)[0];return r&&{gun:x,ammo:r,total:x.price+r.price*30}}).filter(Boolean).sort((a,b)=>a.total-b.total)[0];return gunSlots(c,30)}
+ if(st.id==="smg")return [...gunSlots(pairs(g=>g.sub==="smg",90)[0],90),["Light armor",vests(2)[0]],...meds()];
+ if(st.id==="aks"){const long=g=>/^assault-(rifle|carbine)$/.test(g.sub);
+  const c=pairs(g=>/AKS-74U/.test(g.name),90)[0]||pairs(g=>long(g)&&/\bAKS?[-M ]/.test(g.name),90)[0]||pairs(long,90)[0];
+  return [...gunSlots(c,90),["Light armor",vests(2)[0]],["Rig",rigs()[0]],["Small backpack",smallPacks()[0]],...meds()]}
+ // Rotating: up to a dozen affordable weapons, stepping one a day and one per press.
+ const pool=pairs(g=>g.sub&&!/^(handgun|revolver-pistol)$/.test(g.sub),90).filter(c=>c.ok&&c.gun.price<=90000).slice(0,12),
+  turn=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)+spin,at=l=>l.length?l[turn%Math.min(l.length,4)]:undefined;
+ return [...gunSlots(pool[turn%(pool.length||1)],90),["Armor",at(vests(3))||vests(2)[0]],["Rig",at(rigs())],["Backpack",at(options("backpack",g=>g.cap>=12))],...meds()]}
 function drawRec(){const bar=$("levels"),box=$("loads");
  const traders=[...new Set(GEAR.flatMap(g=>g.offers.map(o=>o.trader)))].filter(t=>!/^(Ref|Fence|Lightkeeper|BTR)/.test(t)).sort();
  bar.querySelectorAll(".tl").forEach(x=>x.remove());
@@ -424,6 +426,7 @@ function drawRec(){const bar=$("levels"),box=$("loads");
  if(!GEAR.length){box.append(el("p",DB?"No trader offers found in the item data.":status));return}
  for(const st of STYLES){const card=el("div","","box"),slots=build(st),total=slots.reduce((n,[,x])=>n+(x?x.price:0),0);
   card.append(el("h2",total?st.name+": about "+rub(total):st.name),el("p",st.note));
+  if(st.id==="rotate")card.append(el("button","⟳ Show another","",()=>{spin++;drawRec()}));
   for(const [name,x] of slots){const d=el("div","","slot");d.append(el("b",name));
    if(!x)d.append(el("span","Nothing for sale at your trader levels"));
    else d.append(el("span",x.g.name+(x.cls?" (class "+x.cls+")":"")+(x.extra?" ("+x.extra+")":"")+"\n"+x.o.trader+" LL"+x.o.ll+" · "+rub(x.price)));
