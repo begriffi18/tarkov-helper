@@ -167,10 +167,11 @@ async function load(m){
  const db={};for(const i of V(I.items)){const n=tr(ie,i.name);db[n]={...at(i.id),buy:offers[i.id]||[],sellFor:(i.sellToTrader||[]).map(p=>({priceRUB:p.priceRUB,vendor:{name:trader(p.trader)}}))}}
  if(!Object.keys(db).length)throw Error("no items in the data");const [M,me]=await Promise.all(["maps","maps_en"].map(p=>get(m,p).catch(()=>({}))));
  const maps={};for(const x of V(M.maps||M))if(x&&x.id)maps[x.id]=tr(me,x.name).replace(/^Night /,"").replace(/ 21\+$/,"");
- const tasks={};for(const t of V(T.tasks))tasks[t.id]={maps:[...new Set([t.map,...(t.objectives||[]).flatMap(o=>o.maps||[])].map(i=>maps[i]).filter(Boolean))],wiki:t.wikiLink,obj:(t.objectives||[]).map(o=>({items:o.type==="sellItem"?[]:[...new Set([o.item,o.markerItem,...(o.items||[])].map(i=>i&&(i.id||i)).filter(i=>i&&I.items[i]))].map(nm),d:tr(te,o.description||o.id),maps:(o.maps||[]).map(i=>maps[i]).filter(Boolean),opt:o.optional,n:o.count||0,fir:o.foundInRaid})),name:tr(te,t.name),trader:t.trader?trader(t.trader):"",level:t.minPlayerLevel||0,req:t.taskRequirements||[]};
+ const tasks={};for(const t of V(T.tasks))tasks[t.id]={maps:[...new Set([t.map,...(t.objectives||[]).flatMap(o=>o.maps||[])].map(i=>maps[i]).filter(Boolean))],wiki:t.wikiLink,obj:(t.objectives||[]).map(o=>({items:o.type==="sellItem"?[]:[...new Set([o.item,o.markerItem,...(o.items||[])].map(i=>i&&(i.id||i)).filter(i=>i&&I.items[i]))].map(nm),d:tr(te,o.description||o.id),maps:(o.maps||[]).map(i=>maps[i]).filter(Boolean),opt:o.optional,n:o.count||0,fir:o.foundInRaid})),name:tr(te,t.name),trader:t.trader?trader(t.trader):"",level:t.minPlayerLevel||0,req:t.taskRequirements||[],rep:((t.finishRewards||{}).traderStanding||[]).map(x=>[trader(x.trader),+x.standing||0])};
  const guns=V(I.items).filter(i=>i.properties&&i.properties.caliber&&(i.properties.propertiesType==="ItemPropertiesWeapon"||(i.types||[]).includes("gun"))).map(i=>({name:tr(ie,i.name),short:tr(ie,i.shortName||""),cal:i.properties.caliber}));
- return {db,all,guns,ammo,gear:V(gear),tasks,places:[...new Set(Object.values(maps))].sort()}}
-function ingest(d,which){DB=d.db;ALL=d.all;TASKS=d.tasks;PLACES=d.places;GUNS=d.guns;GEAR=d.gear;matchAmmo(d.ammo);draw();findGun();drawRec();drawActive();N.length=0;for(const n in DB)N.push(n);status=which+" data loaded from tarkov.dev.";find();note()}
+ const treq={};for(const x of V(R))treq[tr(re,x.name)]=(x.levels||[]).map(l=>({ll:l.level,pl:l.requiredPlayerLevel||0,rep:l.requiredReputation||0}));
+ return {treq,db,all,guns,ammo,gear:V(gear),tasks,places:[...new Set(Object.values(maps))].sort()}}
+function ingest(d,which){DB=d.db;ALL=d.all;TASKS=d.tasks;TREQ=d.treq;PLACES=d.places;GUNS=d.guns;GEAR=d.gear;matchAmmo(d.ammo);draw();findGun();drawRec();drawActive();N.length=0;for(const n in DB)N.push(n);status=which+" data loaded from tarkov.dev.";find();note()}
 load("pvp-season").then(d=>ingest(d,"Seasonal")).catch(()=>load("regular").then(d=>ingest(d,"Regular (not seasonal)")))
 .catch(e=>{status="Couldn’t load item data ("+e.message+"). Wiki links still work.";note()});
 let ALL=new Map(),done={};try{done=JSON.parse(localStorage.getItem("done"))||{}}catch(e){}
@@ -202,12 +203,12 @@ function before(id){const out=new Set(),todo=[id];
  return [...out]}
 function taskLines(list){const by={};
  for(const x of list){if(done[x.k])continue;const e=by[x.id]||(by[x.id]={id:x.id,name:x.name,n:0,fir:false});e.n=Math.max(e.n,x.n||0);e.fir=e.fir||x.fir}
- return Object.values(by).map(e=>{const t=TASKS[e.id]||{level:0,trader:""},b=act[e.id]?[]:before(e.id),low=!act[e.id]&&t.level>level;
-  let st=act[e.id]?"ACTIVE now":b.length?"Not yet: "+b.length+" task"+(b.length>1?"s":"")+" before it":low&&level?"Not yet: level too low":"Should be available, check the trader";
+ return Object.values(by).map(e=>{const t=TASKS[e.id]||{level:0,trader:""},b=act[e.id]?[]:before(e.id),lv=pmc(),low=!act[e.id]&&t.level>lv;
+  let st=act[e.id]?"ACTIVE now":b.length?"Not yet: "+b.length+" task"+(b.length>1?"s":"")+" before it":low&&lv?"Not yet: level too low":"Should be available, check the trader";
   if(b.length){const next=b.filter(p=>!before(p).length).map(p=>TASKS[p].name+(act[p]?" (active)":""));if(next.length)st+="\nNext in line: "+next.slice(0,3).join(", ")}
-  if(low)st+="\nNeeds level "+t.level+(level?" (you are "+level+")":"");
+  if(low)st+="\nNeeds level "+t.level+(lv?" (you are "+(level?lv:lv+" or higher, estimated")+")":"");
   return {rank:act[e.id]?0:1+b.length+(low?.5:0),text:e.name+(t.trader?" ("+t.trader+")":"")+(e.n?"\nHand in "+e.n+(e.fir?", found in raid":""):"")+"\n"+st}}).sort((a,b)=>a.rank-b.rank).map(x=>x.text)}
-$("lvl").value=level||"";$("lvl").oninput=()=>{level=+$("lvl").value||0;save("level",level);find()};
+$("lvl").value=level||"";$("lvl").oninput=()=>{level=+$("lvl").value||0;save("level",level);drawRec();draw();findGun();find()};
 let PLACES=[],place="All";const pages={};
 // Pictures on a wiki page, each tagged with the section heading it sits under.
 async function wikiImages(page){
@@ -383,7 +384,7 @@ q.addEventListener("input",()=>{$("gq").value="";findGun()});
 
 // Where traders sell things, and loadouts built from those offers.
 let GEAR=[],LL={};try{LL=JSON.parse(localStorage.getItem("ll"))||{}}catch(e){}
-const open_=o=>!o.lock||!!done["t:"+o.lock],mineLL=t=>LL[t]||1,canBuy=o=>open_(o)&&o.ll<=mineLL(o.trader),rub=n=>Math.round(n).toLocaleString()+" ₽";
+const open_=o=>!o.lock||!!done["t:"+o.lock],mineLL=t=>LL[t]||estLL(t),canBuy=o=>open_(o)&&o.ll<=mineLL(o.trader),rub=n=>Math.round(n).toLocaleString()+" ₽";
 function offerText(o){return o.trader+" LL"+o.ll+(o.barter?" barter":" · "+rub(o.price))+(o.lock&&!done["t:"+o.lock]?" (after task "+(TASKS[o.lock]?TASKS[o.lock].name:"unlock")+")":"")}
 function shop(list,full){if(!DB)return "";if(!list.length)return "Not sold by traders";
  const sorted=[...list].sort((a,b)=>!!a.barter-!!b.barter||canBuy(b)-canBuy(a)||a.ll-b.ll||a.price-b.price);
@@ -431,7 +432,8 @@ function drawRec(){const bar=$("levels"),box=$("loads");
  const traders=[...new Set(GEAR.flatMap(g=>g.offers.map(o=>o.trader)))].filter(t=>!/^(Ref|Fence|Lightkeeper|BTR)/.test(t)).sort();
  bar.querySelectorAll(".tl").forEach(x=>x.remove());
  for(const t of traders){const l=el("label",t+" ","tl"),sel=el("select","");for(let i=1;i<=4;i++){const o=el("option","LL"+i);o.value=i;sel.append(o)}
-  sel.value=mineLL(t);sel.onchange=()=>{LL[t]=+sel.value;save("ll",LL);drawRec();draw();findGun();find()};l.append(sel);bar.append(l)}
+  sel.value=mineLL(t);if(!LL[t])l.title="Estimated";sel.onchange=()=>{LL[t]=+sel.value;save("ll",LL);drawRec();draw();findGun();find()};l.append(sel);if(!LL[t])l.append(el("small"," est."));bar.append(l)}
+ showEstimates(bar);
  box.textContent="";
  if(!GEAR.length){box.append(el("p",DB?"No trader offers found in the item data.":status));return}
  for(const st of STYLES){const card=el("div","","box"),slots=build(st),total=slots.reduce((n,[,x])=>n+(x?x.price:0),0);
@@ -455,4 +457,17 @@ function theme(k){const t=THEMES[k]||THEMES.auto,st=document.documentElement.sty
 for(const k in THEMES){const o=el("option",THEMES[k][0]);o.value=k;$("theme").append(o)}
 {let k="auto";try{k=localStorage.getItem("theme")||"auto"}catch(e){}if(!THEMES[k])k="auto";$("theme").value=k;theme(k)}
 $("theme").onchange=()=>{theme($("theme").value);try{localStorage.setItem("theme",$("theme").value)}catch(e){}};
+
+// Estimates from the tasks your logs show: a task you have started or finished proves at least its required level,
+// and finished tasks add up to trader reputation. Money spent with a trader isn't recorded anywhere the app can read.
+let TREQ={};
+const myTasks=()=>Object.keys(TASKS).filter(id=>done["t:"+id]||act[id]);
+const estPMC=()=>myTasks().reduce((n,id)=>Math.max(n,TASKS[id].level||0),myTasks().length?1:0);
+const pmc=()=>level||estPMC();
+const estRep=t=>myTasks().filter(id=>done["t:"+id]).reduce((n,id)=>n+(TASKS[id].rep||[]).reduce((m,[who,v])=>m+(who===t?v:0),0),0);
+function estLL(t){const have=estRep(t)+1e-9,lv=pmc();return (TREQ[t]||[]).reduce((n,l)=>l.pl<=lv&&l.rep<=have?Math.max(n,l.ll):n,1)}
+function showEstimates(bar){const n=estPMC();$("lvl").placeholder=n?n+"+":"";bar.querySelectorAll(".est").forEach(x=>x.remove());
+ const note=el("p",n?"Estimated from your logs: PMC level at least "+n+(level&&level<n?", higher than the "+level+" you typed":"")+". Trader levels you haven’t set yourself are estimates from that and your finished tasks. They ignore the money you’ve spent with each trader, so check them in game.":"Refresh from game logs to estimate your levels from your tasks.","est");
+ note.style.flexBasis="100%";bar.append(note);
+ if(Object.keys(LL).length)bar.append(el("button","Use estimates for all traders","est",()=>{LL={};save("ll",LL);drawRec();draw();findGun();find()}))}
 </script></body></html>
