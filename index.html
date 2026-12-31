@@ -52,7 +52,7 @@ aside h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var
 <input id="gq" placeholder="Or type a gun: m4a1, ak74, mp133" autocomplete="off" aria-label="Search guns"><div id="gout"></div><div id="out"></div><p>Enter selects your text, so just type the next round. Pen values checked against tarkov.dev on 30 December 2026.</p></section><section><div class="box"><h2>Check a stash screenshot</h2><p>In game press Win+Shift+S, drag around your ammo, then press Ctrl+V here. Click a colored box for details.</p><input id="shotfile" type="file" accept="image/*" aria-label="Choose a screenshot"><div id="sstat" role="status"></div><canvas id="shot" hidden></canvas><div id="sinfo"></div></div></section></div></div>
 <div id="active" hidden><h2 class="h">Your active tasks</h2><p>Pick a map on the left, then click a task for what to do and pictures. Press Refresh after a raid.</p><div class="cols"><aside><h2>Location</h2><div id="places"></div></aside><div id="alist"></div></div><p>Your logs show which tasks are active, not how far along each objective is.</p></div>
 <div id="items" hidden><h2 class="h">Should I keep this item?</h2><p>Shows who sells it, which tasks, hideout upgrades, barters and crafts use it, and who pays the most.</p><input id="iq" placeholder="Type an item: desmond cd" autocomplete="off" aria-label="Search items"><div id="iout"></div><p id="st"></p><p>Tasks your game logs show as finished are ignored. Partial hand-ins aren’t counted. Prices and barters may differ on a seasonal character.</p></div>
-<div id="rec" hidden><h2 class="h">Loadouts from traders</h2><p>Set your loyalty levels and the three loadouts update.</p><div class="box"><h2>Your levels</h2><div id="levels"><label>PMC level (for tasks) <input id="lvl" type="number" min="1" max="79"></label></div></div><div id="loads"></div><p>Cash offers from traders at your loyalty levels, using this season’s trader prices from tarkov.dev. Offers locked behind a task count only once your logs show it finished. Trader stock limits and repair costs aren’t included, and attachments are only what the sold build comes with.</p></div>
+<div id="rec" hidden><h2 class="h">Loadouts from traders</h2><p>Set your loyalty levels and the loadouts update.</p><div class="box"><h2>Your levels</h2><div id="levels"><label>PMC level (for tasks) <input id="lvl" type="number" min="1" max="79"></label></div></div><div id="loads"></div><p>Cash offers from traders at your loyalty levels, using this season’s trader prices from tarkov.dev. Offers locked behind a task count only once your logs show it finished. Trader stock limits and repair costs aren’t included, and attachments are only what the sold build comes with.</p></div>
 </main><script>
 const D={"5.45x39":"PPBS Igolnik:62,BS:54,BP:45,7N40:42,BT:37,PP:34,PS:28,FMJ:24,T:20,US:17,SP:15,PRS:13,HP:9",
 "5.56x45":"SSA AP:57,M995:53,M855A1:44,M856A1:38,SOST (MK 318):33,M855:31,FMJ:23,M856:18,RRLP:11,HP:7,Warmageddon:3",
@@ -158,7 +158,7 @@ async function load(m){
  const cls=i=>{const b=baseOf(i);return Math.max(0,...[i,b,...(i.containsItems||[]).map(c=>c&&I.items[c.item&&c.item.id||c.item]),...(b.containsItems||[]).map(c=>c&&I.items[c.item&&c.item.id||c.item])].map(x=>x&&x.properties&&+x.properties.class||0))};
  for(const i of V(I.items)){if(!offers[i.id])continue;const b=baseOf(i),p=b.properties||{},t=p.propertiesType||"",y=b.types||[];
   const kind=t==="ItemPropertiesWeapon"||y.includes("gun")?"gun":t==="ItemPropertiesHelmet"?"helmet":t==="ItemPropertiesArmor"?"armor":t==="ItemPropertiesChestRig"||y.includes("rig")?"rig":t==="ItemPropertiesBackpack"||y.includes("backpack")?"backpack":y.includes("headphones")?"headset":t==="ItemPropertiesMedKit"?"medkit":t==="ItemPropertiesPainkiller"?"painkiller":"";
-  if(!kind)continue;const g=gear[b.id]||(gear[b.id]={name:tr(ie,b.name),kind,cal:p.caliber||"",w:b.width||0,cap:+p.capacity||0,offers:[]});
+  if(!kind)continue;const g=gear[b.id]||(gear[b.id]={name:tr(ie,b.name),kind,cal:p.caliber||"",w:b.width||0,cap:+p.capacity||0,pistol:(b.categories||[]).some(c=>{const x=I.itemCategories&&I.itemCategories[c.id||c];return !!x&&/^(handgun|revolver-pistol)$/.test(x.normalizedName)}),offers:[]});
   for(const o of offers[i.id])g.offers.push({...o,preset:i!==b,cls:cls(i)})}
  // Guns, armor and helmets are sold as assembled builds; list those under the base item too.
  for(const id in gear){const g=gear[id];if(!offers[id]&&g.offers.length)offers[id]=g.offers}
@@ -394,10 +394,13 @@ function rounds_(cal){return A.filter(a=>a.c===cal&&a.offers&&a.offers.some(usab
 const rank=a=>"gbyr".indexOf(tier(a));
 // Cheapest item of at least this class; if none, the cheapest of the highest class on sale.
 function armored(list,min){if(!list.length)return null;const top=Math.min(min,Math.max(...list.map(x=>x.cls)));return list.find(x=>x.cls>=top)}
-const STYLES=[{name:"Cheapest run",note:"Lose it and not care.",armor:2,helmet:0,pack:0,headset:false,ammo:"cheap"},
+const STYLES=[{name:"Naked pistol run",note:"The cheapest pistol and 30 rounds. No armor, rig or backpack.",pistol:true},
+ {name:"Cheapest run",note:"Lose it and not care.",armor:2,helmet:0,pack:0,headset:false,ammo:"cheap"},
  {name:"Budget",note:"Cheap, with class 3 protection and better rounds.",armor:3,helmet:2,pack:20,headset:true,ammo:"cheapgood"},
  {name:"Best available",note:"The best rounds and protection your traders sell.",armor:5,helmet:4,pack:25,headset:true,ammo:"best"}];
-function build(st){const guns=options("gun",g=>g.w>=3).map(x=>{const r=rounds_(calOf(x.g.cal,x.g.name));if(!r.length)return null;
+function build(st){if(st.pistol){const best=options("gun",g=>g.pistol&&!/toy/i.test(g.name)).map(x=>{const r=rounds_(calOf(x.g.cal,x.g.name)).sort((a,b)=>a.price-b.price)[0];return r&&{gun:x,ammo:r,total:x.price+r.price*30}}).filter(Boolean).sort((a,b)=>a.total-b.total)[0];
+  return [["Weapon",best&&best.gun],["Ammo (30 rounds)",best&&{g:{name:best.ammo.a.c+" "+best.ammo.a.n},o:best.ammo.o,price:best.ammo.price*30,extra:"pen "+best.ammo.a.p+", "+L[tier(best.ammo.a)]}]]}
+ const guns=options("gun",g=>g.w>=3).map(x=>{const r=rounds_(calOf(x.g.cal,x.g.name));if(!r.length)return null;
    const good=r.filter(v=>rank(v.a)<3).sort((a,b)=>a.price-b.price);
    const ammo=st.ammo==="best"?[...r].sort((a,b)=>rank(a.a)-rank(b.a)||b.a.p-a.a.p)[0]:st.ammo==="cheapgood"&&good.length?good[0]:[...r].sort((a,b)=>a.price-b.price)[0];
    return {...x,ammo}}).filter(Boolean);
@@ -420,7 +423,7 @@ function drawRec(){const bar=$("levels"),box=$("loads");
  box.textContent="";
  if(!GEAR.length){box.append(el("p",DB?"No trader offers found in the item data.":status));return}
  for(const st of STYLES){const card=el("div","","box"),slots=build(st),total=slots.reduce((n,[,x])=>n+(x?x.price:0),0);
-  card.append(el("h2",st.name+": about "+rub(total)),el("p",st.note));
+  card.append(el("h2",total?st.name+": about "+rub(total):st.name),el("p",st.note));
   for(const [name,x] of slots){const d=el("div","","slot");d.append(el("b",name));
    if(!x)d.append(el("span","Nothing for sale at your trader levels"));
    else d.append(el("span",x.g.name+(x.cls?" (class "+x.cls+")":"")+(x.extra?" ("+x.extra+")":"")+"\n"+x.o.trader+" LL"+x.o.ll+" · "+rub(x.price)));
