@@ -50,7 +50,7 @@ aside h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var
 #levels>label:first-child{flex-basis:100%}#levels .tl{display:flex;flex-direction:column;align-items:center;gap:4px;width:6.5rem;text-align:center;font-size:.85rem}#levels .tl img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--mute)}
 </style></head><body><main>
 <header><nav aria-label="Menu"><button id="t1" class="sel">Ammo</button><button id="t2">Items</button><button id="t3">Active tasks</button><button id="t4">Recommendations</button></nav><div id="am" role="status"></div><label id="themebox">Theme <select id="theme"></select></label><button id="arefresh">⟳ Refresh from game logs</button></header>
-<div id="ammo"><div class="legend"><span class="g">Keep · pen 45+</span><span class="b">Keep if used · 35–44</span><span class="y">Use early · 25–34</span><span class="r">Sell · under 25</span></div><div class="two"><section><h2 class="h">Look up a round or a gun</h2><input id="q" placeholder="Type ammo: bp, m855, 545 ps" autocomplete="off" aria-label="Search ammo">
+<div id="ammo"><div class="legend"><span class="g">Top tier · pen 45+</span><span class="b">Average · 35–44</span><span class="y">Ben is using this · 25–34</span><span class="r">Sell · under 25</span></div><div class="two"><section><h2 class="h">Look up a round or a gun</h2><input id="q" placeholder="Type ammo: bp, m855, 545 ps" autocomplete="off" aria-label="Search ammo">
 <input id="gq" placeholder="Or type a gun: m4a1, ak74, mp133" autocomplete="off" aria-label="Search guns"><div id="gout"></div><div id="out"></div><p>Enter selects your text, so just type the next round. Pen values checked against tarkov.dev on 30 December 2026.</p></section><section><div class="box"><h2>Check a stash screenshot</h2><p>In game press Win+Shift+S, drag around your ammo, then press Ctrl+V here. Click a colored box for details.</p><input id="shotfile" type="file" accept="image/*" aria-label="Choose a screenshot"><div id="sstat" role="status"></div><canvas id="shot" hidden></canvas><div id="sinfo"></div></div></section></div></div>
 <div id="active" hidden><h2 class="h">Your active tasks</h2><p>Pick a map on the left, then click a task for what to do and pictures. Press Refresh after a raid.</p><div class="cols"><aside><h2>Location</h2><div id="places"></div></aside><div id="alist"></div></div><p>Your logs show which tasks are active, not how far along each objective is.</p></div>
 <div id="items" hidden><h2 class="h">Should I keep this item?</h2><p>Shows who sells it, which tasks, hideout upgrades, barters and crafts use it, and who pays the most.</p><input id="iq" placeholder="Type an item: desmond cd" autocomplete="off" aria-label="Search items"><div id="iout"></div><p id="st"></p><p>Tasks your game logs show as finished are ignored. Partial hand-ins aren’t counted. Prices and barters may differ on a seasonal character.</p></div>
@@ -81,7 +81,7 @@ const D={"5.45x39":"PPBS Igolnik:62,BS:54,BP:45,7N40:42,BT:37,PP:34,PS:28,FMJ:24
 "20 gauge":"TSS AP:30,Dangerous Game:25,Flechette:24,Poleva-6u:17,Star slug:16,Poleva-3:14,Devastator:5,Buckshot:3",
 "23x75":"Barrikada:39,Shrapnel-10:11,Shrapnel-25:10"};
 const A=[];for(const c in D)for(const s of D[c].split(",")){const i=s.lastIndexOf(":");A.push({c,n:s.slice(0,i),p:+s.slice(i+1)})}
-const L={g:"KEEP",b:"KEEP IF USED",y:"USE EARLY",r:"SELL"};
+const L={g:"TOP TIER",b:"AVERAGE",y:"BEN IS USING THIS",r:"SELL"};
 let mine={};try{mine=JSON.parse(localStorage.getItem("tiers"))||{}}catch(e){}
 const key=a=>a.c+"|"+a.n,good=a=>a.c==="12 gauge"&&/^(7mm|8\.5mm) /.test(a.n),auto=a=>good(a)?"b":a.p>=45?"g":a.p>=35?"b":a.p>=25?"y":"r",tier=a=>mine[key(a)]||auto(a);
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -301,7 +301,7 @@ function facts(box,n){const i=DB&&DB[n];if(!i){box.append(el("div",status));retu
  line("Sell to",[best?best.vendor.name+": about "+best.priceRUB.toLocaleString()+" ₽":"No trader price listed."])}
 note();
 
-const TINT={g:"#1f7a3d",b:"#1d63a8",y:"#e0ac18",r:"#b3302a",m:"#777777"},SAY={g:"KEEP",b:"KEEP IF USED",y:"USE EARLY",r:"SELL",m:"CHECK"};
+const TINT={g:"#1f7a3d",b:"#1d63a8",y:"#e0ac18",r:"#b3302a",m:"#777777"},SAY={g:"TOP TIER",b:"AVERAGE",y:"BEN IS USING THIS",r:"SELL",m:"CHECK"};
 let tess=null,boxes=[],busy=false;
 function ocr(){return tess||(tess=new Promise((ok,no)=>{const t=document.createElement("script");t.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";t.onload=ok;t.onerror=()=>no(Error("couldn’t download the text reader"));document.head.append(t)})
  .then(async()=>{const w=await Tesseract.createWorker("eng");await w.setParameters({tessedit_pageseg_mode:"11"});return w}).catch(e=>{tess=null;throw e}))}
@@ -355,7 +355,7 @@ async function scan(file){if(busy||!file)return;busy=true;const m=x=>$("sstat").
   const count={};
   boxes=found.map(w=>{const tiers=[...new Set(w.hits.map(tier))],t=tiers.length===1?tiers[0]:"m",b={x:w.x1+4-size,y:Math.max(0,w.y0-5),s:size-2,hits:w.hits,label:w.label};
    count[t]=(count[t]||0)+1;x.globalAlpha=.3;x.fillStyle=TINT[t];x.fillRect(b.x,b.y,b.s,b.s);x.globalAlpha=1;x.strokeStyle=TINT[t];x.lineWidth=4;x.strokeRect(b.x+2,b.y+2,b.s-4,b.s-4);
-   const h=Math.round(size*.19);x.fillStyle=TINT[t];x.fillRect(b.x,b.y+b.s*.55,b.s,h);x.fillStyle=t==="y"?"#111":"#fff";x.font="bold "+Math.round(h*(t==="b"?.62:.75))+"px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillText(SAY[t],b.x+b.s/2,b.y+b.s*.55+h/2,b.s-4);return b});
+   const h=Math.round(size*.19);x.fillStyle=TINT[t];x.fillRect(b.x,b.y+b.s*.55,b.s,h);x.fillStyle=t==="y"?"#111":"#fff";x.font="bold "+Math.round(h*.72)+"px system-ui";x.textAlign="center";x.textBaseline="middle";const words=SAY[t].split(" "),two=w.length>1&&x.measureText(SAY[t]).width>b.s-4,half=Math.ceil(words.length/2),text=two?[words.slice(0,half).join(" "),words.slice(half).join(" ")]:[SAY[t]];if(two){x.fillStyle=TINT[t];x.fillRect(b.x,b.y+b.s*.55+h,b.s,h);x.fillStyle=t==="y"?"#111":"#fff"}text.forEach((line,i)=>x.fillText(line,b.x+b.s/2,b.y+b.s*.55+h/2+i*h,b.s-4));return b});
   m(found.length?"Marked "+found.length+" stacks: "+Object.keys(SAY).filter(t=>count[t]).map(t=>count[t]+" "+SAY[t].toLowerCase()).join(", ")+". Click a box for details. Unmarked ammo wasn’t read.":"No ammo names found. Paste a sharp, full-size screenshot with the labels visible.")}
  catch(e){m("Couldn’t read it ("+e.message+").")}finally{busy=false}}
 $("shot").onclick=e=>{const c=$("shot"),r=c.getBoundingClientRect(),px=(e.clientX-r.left)*c.width/r.width,py=(e.clientY-r.top)*c.height/r.height;
