@@ -47,6 +47,7 @@ aside h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.legend span{background:var(--c);color:var(--t,#fff);padding:3px 12px;border-radius:4px;font-size:.85rem;font-weight:700}
 #themebox{font-size:.85rem;color:var(--mute)}#theme{font:inherit;color:var(--ink);background:var(--box);border:1px solid var(--mute);border-radius:4px;padding:4px}
 #pathbar{margin:0 0 16px}#pathbar code{display:block;user-select:all;font-size:1.1rem;padding:10px;margin:6px 0;border:1px dashed var(--mute);border-radius:4px;overflow-wrap:anywhere}#pathbar button{margin:0 0 14px}#pathbar button:last-child{margin:6px 0 0}
+#levels>label:first-child{flex-basis:100%}#levels .tl{display:flex;flex-direction:column;align-items:center;gap:4px;width:6.5rem;text-align:center;font-size:.85rem}#levels .tl img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--mute)}
 </style></head><body><main>
 <header><nav aria-label="Menu"><button id="t1" class="sel">Ammo</button><button id="t2">Items</button><button id="t3">Active tasks</button><button id="t4">Recommendations</button></nav><div id="am" role="status"></div><label id="themebox">Theme <select id="theme"></select></label><button id="arefresh">⟳ Refresh from game logs</button></header>
 <div id="ammo"><div class="legend"><span class="g">Keep · pen 45+</span><span class="b">Keep if used · 35–44</span><span class="y">Use early · 25–34</span><span class="r">Sell · under 25</span></div><div class="two"><section><h2 class="h">Look up a round or a gun</h2><input id="q" placeholder="Type ammo: bp, m855, 545 ps" autocomplete="off" aria-label="Search ammo">
@@ -170,8 +171,9 @@ async function load(m){
  const tasks={};for(const t of V(T.tasks))tasks[t.id]={maps:[...new Set([t.map,...(t.objectives||[]).flatMap(o=>o.maps||[])].map(i=>maps[i]).filter(Boolean))],wiki:t.wikiLink,obj:(t.objectives||[]).map(o=>({items:o.type==="sellItem"?[]:[...new Set([o.item,o.markerItem,...(o.items||[])].map(i=>i&&(i.id||i)).filter(i=>i&&I.items[i]))].map(nm),d:tr(te,o.description||o.id),maps:(o.maps||[]).map(i=>maps[i]).filter(Boolean),opt:o.optional,n:o.count||0,fir:o.foundInRaid})),name:tr(te,t.name),trader:t.trader?trader(t.trader):"",level:t.minPlayerLevel||0,req:t.taskRequirements||[],rep:((t.finishRewards||{}).traderStanding||[]).map(x=>[trader(x.trader),+x.standing||0])};
  const guns=V(I.items).filter(i=>i.properties&&i.properties.caliber&&(i.properties.propertiesType==="ItemPropertiesWeapon"||(i.types||[]).includes("gun"))).map(i=>({name:tr(ie,i.name),short:tr(ie,i.shortName||""),cal:i.properties.caliber}));
  const treq={};for(const x of V(R))treq[tr(re,x.name)]=(x.levels||[]).map(l=>({ll:l.level,pl:l.requiredPlayerLevel||0,rep:l.requiredReputation||0}));
- return {treq,db,all,guns,ammo,gear:V(gear),tasks,places:[...new Set(Object.values(maps))].sort()}}
-function ingest(d,which){DB=d.db;ALL=d.all;TASKS=d.tasks;TREQ=d.treq;PLACES=d.places;GUNS=d.guns;GEAR=d.gear;matchAmmo(d.ammo);draw();findGun();drawRec();drawActive();N.length=0;for(const n in DB)N.push(n);status=which+" data loaded from tarkov.dev.";find();note()}
+ const tface=V(R).map(x=>[tr(re,x.name),x.imageLink||""]);
+ return {tface,treq,db,all,guns,ammo,gear:V(gear),tasks,places:[...new Set(Object.values(maps))].sort()}}
+function ingest(d,which){DB=d.db;ALL=d.all;TASKS=d.tasks;TREQ=d.treq;TFACE=d.tface;PLACES=d.places;GUNS=d.guns;GEAR=d.gear;matchAmmo(d.ammo);draw();findGun();drawRec();drawActive();N.length=0;for(const n in DB)N.push(n);status=which+" data loaded from tarkov.dev.";find();note()}
 load("pvp-season").then(d=>ingest(d,"Seasonal")).catch(()=>load("regular").then(d=>ingest(d,"Regular (not seasonal)")))
 .catch(e=>{status="Couldn’t load item data ("+e.message+"). Wiki links still work.";note()});
 let ALL=new Map(),done={};try{done=JSON.parse(localStorage.getItem("done"))||{}}catch(e){}
@@ -429,10 +431,11 @@ function build(st){
   turn=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)+spin,at=l=>l.length?l[turn%Math.min(l.length,4)]:undefined;
  return [...gunSlots(pool[turn%(pool.length||1)],90),["Armor",at(vests(3))||vests(2)[0]],["Rig",at(rigs())],["Backpack",at(options("backpack",g=>g.cap>=8))],...meds()]}
 function drawRec(){const bar=$("levels"),box=$("loads");
- const traders=[...new Set(GEAR.flatMap(g=>g.offers.map(o=>o.trader)))].filter(t=>!/^(Ref|Fence|Lightkeeper|BTR)/.test(t)).sort();
+ const sells=new Set(GEAR.flatMap(g=>g.offers.map(o=>o.trader)));
  bar.querySelectorAll(".tl").forEach(x=>x.remove());
- for(const t of traders){const l=el("label",t+" ","tl"),sel=el("select","");for(let i=1;i<=4;i++){const o=el("option","LL"+i);o.value=i;sel.append(o)}
-  sel.value=mineLL(t);if(!LL[t])l.title="Estimated";sel.onchange=()=>{LL[t]=+sel.value;save("ll",LL);drawRec();draw();findGun();find()};l.append(sel);if(!LL[t])l.append(el("small"," est."));bar.append(l)}
+ for(const [t,face] of TFACE){if(!sells.has(t)||/^(Ref|Fence|Lightkeeper|BTR)/.test(t))continue;const l=el("label","","tl"),sel=el("select","");for(let i=1;i<=4;i++){const o=el("option","LL"+i);o.value=i;sel.append(o)}
+  if(face){const img=el("img","");img.src=face;img.alt="";img.onerror=()=>img.remove();l.append(img)}
+  sel.value=mineLL(t);sel.onchange=()=>{LL[t]=+sel.value;save("ll",LL);drawRec();draw();findGun();find()};l.append(el("b",t),sel);if(!LL[t]){l.title="Estimated";l.append(el("small","est."))}bar.append(l)}
  showEstimates(bar);
  box.textContent="";
  if(!GEAR.length){box.append(el("p",DB?"No trader offers found in the item data.":status));return}
@@ -460,7 +463,7 @@ $("theme").onchange=()=>{theme($("theme").value);try{localStorage.setItem("theme
 
 // Estimates from the tasks your logs show: a task you have started or finished proves at least its required level,
 // and finished tasks add up to trader reputation. Money spent with a trader isn't recorded anywhere the app can read.
-let TREQ={};
+let TREQ={},TFACE=[];
 const myTasks=()=>Object.keys(TASKS).filter(id=>done["t:"+id]||act[id]);
 const estPMC=()=>myTasks().reduce((n,id)=>Math.max(n,TASKS[id].level||0),myTasks().length?1:0);
 const pmc=()=>level||estPMC();
