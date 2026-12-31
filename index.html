@@ -262,6 +262,10 @@ const say=x=>$("am").textContent=x;
 picker.onchange=async()=>{try{await apply([...picker.files])}catch(e){say("Couldn’t read those logs ("+e.message+").")}picker.value=""};
 // Chrome and Edge can remember the folder; other browsers have to ask each time.
 let logDir=null;
+// Pages may not open the picker at a path on your PC, so put the usual one on the clipboard to paste.
+const LOG_PATH="C:\\Battlestate Games\\Escape from Tarkov\\Logs";
+async function copyPath(){try{await navigator.clipboard.writeText(LOG_PATH);say("Path copied. In the folder window, click the Folder box, press Ctrl+V, then Enter. ("+LOG_PATH+")")}
+ catch(e){say("In the folder window, go to "+LOG_PATH)}}
 const store=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open("tarkov-helper",1);o.onupgradeneeded=()=>o.result.createObjectStore("kv");o.onerror=()=>no(o.error);
  o.onsuccess=()=>{const t=o.result.transaction("kv",mode),r=fn(t.objectStore("kv"));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onabort=()=>{o.result.close();no(t.error)}}});
 store("readonly",k=>k.get("logs")).then(h=>logDir=h||null).catch(()=>{});
@@ -269,12 +273,12 @@ function forget(){logDir=null;store("readwrite",k=>k.delete("logs")).catch(()=>{
 async function logFiles(dir,out=[]){for await(const h of dir.values()){if(h.kind==="directory")await logFiles(h,out);else if(/(application|notifications)(_\d+)?\.log$/i.test(h.name))out.push(await h.getFile())}return out}
 async function readFolder(){
  try{if(logDir&&await logDir.queryPermission()!=="granted"&&await logDir.requestPermission()!=="granted")return say("The browser needs your OK to read the Logs folder. Click Refresh again and choose Allow.");
-  if(!logDir){say("Pick the Logs folder in your Tarkov install. You only need to do this once.");logDir=await window.showDirectoryPicker({id:"tarkovlogs"});store("readwrite",k=>k.put(logDir,"logs")).catch(()=>{})}
+  if(!logDir){await copyPath();logDir=await window.showDirectoryPicker({id:"tarkovlogs"});store("readwrite",k=>k.put(logDir,"logs")).catch(()=>{})}
   say("Reading logs…");await apply(await logFiles(logDir));
   if($("am").textContent.startsWith("No game logs"))forget()}
  catch(e){if(e.name==="AbortError")return say("No folder picked.");forget();say("Couldn’t read that folder ("+e.message+"). Click Refresh to pick it again.")}}
 $("arefresh").title="Reads your Tarkov Logs folder in your browser. Nothing is uploaded.";
-$("arefresh").onclick=()=>{if(window.showDirectoryPicker)readFolder();else{say("Pick the Logs folder in your Tarkov install. Your files stay on your PC.");picker.click()}};
+$("arefresh").onclick=()=>{if(window.showDirectoryPicker)readFolder();else{copyPath().then(()=>picker.click())}};
 function note(){$("st").textContent=status}
 const uniq=a=>[...new Set(a)];
 function facts(box,n){const i=DB&&DB[n];if(!i){box.append(el("div",status));return}
