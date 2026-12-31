@@ -46,6 +46,7 @@ aside h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(28rem,100%),1fr));gap:24px;align-items:start}.two section>.box{margin-top:0}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.legend span{background:var(--c);color:var(--t,#fff);padding:3px 12px;border-radius:4px;font-size:.85rem;font-weight:700}
 #themebox{font-size:.85rem;color:var(--mute)}#theme{font:inherit;color:var(--ink);background:var(--box);border:1px solid var(--mute);border-radius:4px;padding:4px}
+#pathbar{margin:0 0 16px}#pathbar code{display:block;user-select:all;font-size:1.1rem;padding:10px;margin:6px 0;border:1px dashed var(--mute);border-radius:4px;overflow-wrap:anywhere}#pathbar button{margin:0 0 14px}#pathbar button:last-child{margin:6px 0 0}
 </style></head><body><main>
 <header><nav aria-label="Menu"><button id="t1" class="sel">Ammo</button><button id="t2">Items</button><button id="t3">Active tasks</button><button id="t4">Recommendations</button></nav><div id="am" role="status"></div><label id="themebox">Theme <select id="theme"></select></label><button id="arefresh">⟳ Refresh from game logs</button></header>
 <div id="ammo"><div class="legend"><span class="g">Keep · pen 45+</span><span class="b">Keep if used · 35–44</span><span class="y">Use early · 25–34</span><span class="r">Sell · under 25</span></div><div class="two"><section><h2 class="h">Look up a round or a gun</h2><input id="q" placeholder="Type ammo: bp, m855, 545 ps" autocomplete="off" aria-label="Search ammo">
@@ -264,8 +265,12 @@ picker.onchange=async()=>{try{await apply([...picker.files])}catch(e){say("Could
 let logDir=null;
 // Pages may not open the picker at a path on your PC, so put the usual one on the clipboard to paste.
 const LOG_PATH="C:\\Battlestate Games\\Escape from Tarkov\\Logs";
-async function copyPath(){try{await navigator.clipboard.writeText(LOG_PATH);say("Path copied. In the folder window, click the Folder box, press Ctrl+V, then Enter. ("+LOG_PATH+")")}
- catch(e){say("In the folder window, go to "+LOG_PATH)}}
+// The folder window blocks the page, so show the path (and copy it) before opening that window.
+const bar=el("div","","box"),pathText=el("code",LOG_PATH),copyBtn=el("button","Copy path","",()=>copyPath()),chooseBtn=el("button","Choose Logs folder","",()=>choose());
+bar.id="pathbar";bar.hidden=true;bar.append(el("div","1. Copy this path:"),pathText,copyBtn,el("div","2. Click Choose Logs folder, click the Folder box in that window, press Ctrl+V, then Enter."),chooseBtn);
+document.querySelector("header").after(bar);
+async function copyPath(){try{await navigator.clipboard.writeText(LOG_PATH);copyBtn.textContent="Copied ✓"}
+ catch(e){getSelection().selectAllChildren(pathText);copyBtn.textContent="Press Ctrl+C"}}
 const store=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open("tarkov-helper",1);o.onupgradeneeded=()=>o.result.createObjectStore("kv");o.onerror=()=>no(o.error);
  o.onsuccess=()=>{const t=o.result.transaction("kv",mode),r=fn(t.objectStore("kv"));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onabort=()=>{o.result.close();no(t.error)}}});
 store("readonly",k=>k.get("logs")).then(h=>logDir=h||null).catch(()=>{});
@@ -273,12 +278,13 @@ function forget(){logDir=null;store("readwrite",k=>k.delete("logs")).catch(()=>{
 async function logFiles(dir,out=[]){for await(const h of dir.values()){if(h.kind==="directory")await logFiles(h,out);else if(/(application|notifications)(_\d+)?\.log$/i.test(h.name))out.push(await h.getFile())}return out}
 async function readFolder(){
  try{if(logDir&&await logDir.queryPermission()!=="granted"&&await logDir.requestPermission()!=="granted")return say("The browser needs your OK to read the Logs folder. Click Refresh again and choose Allow.");
-  if(!logDir){await copyPath();logDir=await window.showDirectoryPicker({id:"tarkovlogs"});store("readwrite",k=>k.put(logDir,"logs")).catch(()=>{})}
-  say("Reading logs…");await apply(await logFiles(logDir));
+  if(!logDir){logDir=await window.showDirectoryPicker({id:"tarkovlogs"});store("readwrite",k=>k.put(logDir,"logs")).catch(()=>{})}
+  bar.hidden=true;say("Reading logs…");await apply(await logFiles(logDir));
   if($("am").textContent.startsWith("No game logs"))forget()}
  catch(e){if(e.name==="AbortError")return say("No folder picked.");forget();say("Couldn’t read that folder ("+e.message+"). Click Refresh to pick it again.")}}
 $("arefresh").title="Reads your Tarkov Logs folder in your browser. Nothing is uploaded.";
-$("arefresh").onclick=()=>{if(window.showDirectoryPicker)readFolder();else{copyPath().then(()=>picker.click())}};
+function choose(){if(window.showDirectoryPicker)readFolder();else{bar.hidden=true;picker.click()}}
+$("arefresh").onclick=()=>{if(logDir)return readFolder();copyBtn.textContent="Copy path";bar.hidden=false;say("Follow the two steps below. You only need to do this once.")};
 function note(){$("st").textContent=status}
 const uniq=a=>[...new Set(a)];
 function facts(box,n){const i=DB&&DB[n];if(!i){box.append(el("div",status));return}
