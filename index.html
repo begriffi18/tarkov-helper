@@ -32,7 +32,7 @@ header nav button.sel{color:var(--ink);border-bottom-color:var(--acc)}
 #arefresh{background:var(--acc);border-color:var(--acc);color:var(--acct);font-weight:700}
 .cols{display:grid;grid-template-columns:16rem 1fr;gap:24px;align-items:start}
 aside h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:12px 0 6px}
-#story{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(24rem,100%),1fr));gap:12px;align-items:start}#story>*{margin:0}#story>.tour{grid-column:1/-1;border:2px solid var(--acc)}#story>[open]{grid-column:1/-1}#story summary{cursor:pointer}#story .count{float:right;color:var(--mute);font-size:.85rem}#story .next{white-space:pre-line;margin:8px 0;font-weight:700}#story .obj{display:flex;gap:8px;align-items:baseline;padding:3px 0;cursor:pointer}#story .obj input{width:auto;margin:0;flex:none}#story .got{opacity:.5;text-decoration:line-through}#story .now{font-weight:700;color:var(--ink)}#story button{margin:10px 12px 4px 0}#story .tag{margin:0 8px}.side{margin-top:28px}
+#story{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(24rem,100%),1fr));gap:12px;align-items:start}#story>*{margin:0}#story>.tour{grid-column:1/-1;border:2px solid var(--acc)}#story>[open]{grid-column:1/-1}#story summary{cursor:pointer}#story .count{float:right;color:var(--mute);font-size:.85rem}#story .next{white-space:pre-line;margin:8px 0;font-weight:700}#story .obj{display:flex;gap:8px;align-items:baseline;padding:3px 0;cursor:pointer}#story .obj input{width:auto;margin:0;flex:none}#story .got{opacity:.5;text-decoration:line-through}#story .step{background:none;border:0;padding:2px 0;margin:0;text-align:left;font:inherit;color:inherit;text-decoration:inherit;cursor:pointer}#story .step:hover{text-decoration:underline}#story .go{cursor:pointer;text-decoration:underline}#story .steps{border-left:3px solid var(--acc);padding:4px 0 8px 12px;font-weight:400}#story .steps[hidden]{display:none}#story .now{font-weight:700;color:var(--ink)}#story button{margin:10px 12px 4px 0}#story .tag{margin:0 8px}.side{margin-top:28px}
 #places{display:flex;flex-direction:column;gap:2px}#places button{text-align:left;background:none;border:0;border-left:4px solid transparent;border-radius:0;padding:6px 10px}
 #places button:hover{background:var(--box)}#places .on{outline:0;background:var(--box);color:var(--ink);border-left-color:var(--acc);font-weight:700}#places .none{color:var(--mute);opacity:.6}
 #alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(24rem,100%),1fr));gap:12px;align-items:start}
@@ -53,7 +53,7 @@ aside h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var
 <header><nav aria-label="Menu"><button id="t1" class="sel">Ammo</button><button id="t2">Items</button><button id="t3">Tasks</button><button id="t4">Recommendations</button></nav><div id="am" role="status"></div><label id="themebox">Theme <select id="theme"></select></label><button id="arefresh">⟳ Refresh from game logs</button></header>
 <div id="ammo"><div class="legend"><span class="g">Top tier · pen 45+</span><span class="b">Average · 35–44</span><span class="y">Ben is using this · 25–34</span><span class="r">Sell · under 25</span></div><div class="two"><section><h2 class="h">Look up a round or a gun</h2><input id="q" placeholder="Type ammo: bp, m855, 545 ps" autocomplete="off" aria-label="Search ammo">
 <input id="gq" placeholder="Or type a gun: m4a1, ak74, mp133" autocomplete="off" aria-label="Search guns"><div id="gout"></div><div id="out"></div><p>Enter selects your text, so just type the next round. Pen values checked against tarkov.dev on 30 December 2026.</p></section><section><div class="box"><h2>Check a stash screenshot</h2><p>In game press Win+Shift+S, drag around your ammo, then press Ctrl+V here. Click a colored box for details.</p><input id="shotfile" type="file" accept="image/*" aria-label="Choose a screenshot"><div id="sstat" role="status"></div><canvas id="shot" hidden></canvas><div id="sinfo"></div></div></section></div></div>
-<div id="active" hidden><h2 class="h">Story</h2><p>Tour comes first. Tick each objective as you finish it: your logs don’t show story progress.</p><div id="story"></div><h2 class="h side">Side quests</h2><p>Pick a map on the left, then click a task for what to do and pictures. Press Refresh after a raid.</p><div class="cols"><aside><h2>Location</h2><div id="places"></div></aside><div id="alist"></div></div><p>Your logs show which tasks are active, not how far along each objective is.</p></div>
+<div id="active" hidden><h2 class="h">Story</h2><p>Tour comes first. Click a step to see what to do and where. Tick it when done: your logs don’t show story progress.</p><div id="story"></div><h2 class="h side">Side quests</h2><p>Pick a map on the left, then click a task for what to do and pictures. Press Refresh after a raid.</p><div class="cols"><aside><h2>Location</h2><div id="places"></div></aside><div id="alist"></div></div><p>Your logs show which tasks are active, not how far along each objective is.</p></div>
 <div id="items" hidden><h2 class="h">Should I keep this item?</h2><p>Shows who sells it, which tasks, hideout upgrades, barters and crafts use it, and who pays the most.</p><input id="iq" placeholder="Type an item: desmond cd" autocomplete="off" aria-label="Search items"><div id="iout"></div><p id="st"></p><p>Tasks your game logs show as finished are ignored. Partial hand-ins aren’t counted. Prices and barters may differ on a seasonal character.</p></div>
 <div id="rec" hidden><h2 class="h">Loadouts from traders</h2><p>Set your loyalty levels and the loadouts update.</p><div class="box"><h2>Your levels</h2><div id="levels"><label>PMC level (for tasks) <input id="lvl" type="number" min="1" max="79"></label></div></div><div id="loads"></div><p>Cash offers from traders at your loyalty levels, using this season’s trader prices from tarkov.dev. Offers locked behind a task count only once your logs show it finished. Trader stock limits and repair costs aren’t included, and attachments are only what the sold build comes with.</p></div>
 </main><script>
@@ -257,22 +257,63 @@ async function getChapter(name,page){
  try{const j=await (await fetch("https://escapefromtarkov.fandom.com/api.php?action=parse&prop=wikitext&redirects=1&format=json&origin=*&page="+encodeURIComponent(page))).json(),c=parseChapter(j.parse.wikitext["*"]);
   if(!c.rows.length)throw Error("no objectives");storyText[name]=c;save("storywiki",storyText)}catch(e){}
  return storyText[name]}
+// Each step opens the matching part of the chapter's wiki guide.
+const guides={};
+async function guide(page){
+ if(guides[page])return guides[page];
+ const j=await (await fetch("https://escapefromtarkov.fandom.com/api.php?action=parse&prop=text&redirects=1&format=json&origin=*&page="+encodeURIComponent(page))).json();if(!j.parse)throw Error("page not found");
+ const doc=new DOMParser().parseFromString(j.parse.text["*"],"text/html"),out=[];let on=false,cur=null;
+ for(const n of doc.querySelectorAll("h2,h3,h4,p,li,img")){const words=()=>n.textContent.replace(/\[\s*\]|\[edit[^\]]*\]/g,"").replace(/\s+/g," ").trim();
+  if(n.tagName==="H2"){on=/guide/i.test(n.textContent);continue}
+  if(!on)continue;
+  if(/^H[34]$/.test(n.tagName)){cur={title:words(),text:[],pics:[]};if(cur.title!=="Rewards")out.push(cur);continue}
+  if(!cur)continue;
+  if(n.tagName==="IMG"){const src=(n.getAttribute("data-src")||n.getAttribute("src")||"").replace(/\/scale-to-width-down\/\d+/,""),name=n.getAttribute("data-image-name")||n.alt||"",box=n.closest(".wikia-gallery-item"),w=+n.getAttribute("width")||999;
+   if(/^https:/.test(src)&&w>=100&&!/icon|banner/i.test(name)&&!cur.pics.some(x=>x.src===src))cur.pics.push({src,cap:(box&&box.textContent.trim())||name})}
+  else if(!n.closest("table,.wikia-gallery,.gallery")&&!n.querySelector("img,.wikia-gallery")&&!(n.tagName==="LI"&&n.parentElement.closest("li"))){const t=words();if(t)cur.text.push((n.tagName==="LI"?"• ":"")+t)}}
+ return guides[page]=out}
+const SKIP=new Set("the a an to of and or any in on for with from at if your you it be is".split(" "));
+const KEY=new Set("ground zero streets interchange customs factory woods shoreline reserve lighthouse lab labyrinth terminal prapor therapist skier peacekeeper mechanic ragman jaeger fence lightkeeper btr kerman".split(" "));
+const wordsOf=t=>[...new Set(t.toLowerCase().replace(/\(optional\)/g,"").replace(/[^a-z0-9а-я ]+/g," ").split(" ").filter(w=>w&&!SKIP.has(w)))];
+// Pick a guide section for every objective, in order, so repeated steps line up with the right branch.
+function matchSteps(rows,sections){const found={},heads=sections.map(x=>wordsOf(x.title));let last=0;
+ for(const r of rows){if(r.head)continue;const w=wordsOf(r.text);let best=[],top=0;
+  heads.forEach((h,i)=>{const both=h.filter(x=>w.includes(x)),weight=both.reduce((n,x)=>n+(KEY.has(x)?3:1),0),score=weight<2?0:weight+10*both.length/(h.length+w.length-both.length);
+   if(score>top+.001){top=score;best=[i]}else if(score&&score>top-.001)best.push(i)});
+  if(best.length){const i=best.find(i=>i>=last)??best[best.length-1];found[r.key]={i,exact:true};last=i}
+  else if(sections[last])found[r.key]={i:last,exact:false}}
+ return found}
+async function showStep(box,page,c,r){box.textContent="Loading this step from the wiki…";
+ try{const sections=await guide(page),m=matchSteps(c.rows,sections)[r.key],sec=m&&sections[m.i];
+  const maps=MAPNAMES.filter(n=>(r.text+" "+(sec?sec.title:"")).includes(n));box.textContent="";
+  if(maps.length)box.append(el("div","Map: "+maps.join(", "),"tag"));
+  if(sec){box.append(el("h3",(m.exact?"Wiki guide: ":"No guide section for this exact step. Nearest one: ")+sec.title));
+   for(const t of sec.text)box.append(el("div",t,"ent"));if(!sec.text.length&&!sec.pics.length)box.append(el("div","The wiki has no written details for this step yet."));
+   for(const p of sec.pics)picture(box,p,"Guide picture")}
+  else box.append(el("div","The wiki has no guide for this step yet."));
+  if(!sec||!sec.pics.length)for(const n of maps){const all=await wikiImages(n).catch(()=>[]);for(const p of all.filter(p=>p.isMap||/map/i.test(p.head)).slice(0,1))picture(box,p,n+" overview: your spot is NOT marked")}}
+ catch(e){box.textContent="Couldn’t load this step from the wiki ("+e.message+"). Click it twice to try again."}}
 const chapterBoxes={};
 function fillChapter(name){const b=chapterBoxes[name],c=storyText[name];if(!c)return;
  const got=ticks[name]||(ticks[name]={}),need=c.rows.filter(r=>!r.head&&!r.opt),left=need.filter(r=>!got[r.key]),next=left[0],n=need.length-left.length;
  b.count.textContent=left.length?n+" of "+need.length+" done":"✓ done";
- b.next.textContent=next?"Do next: "+next.text:"All objectives ticked.";
+ b.next.textContent=next?"Do next: "+next.text+"  (click for details)":"All objectives ticked.";
  b.maps=next?MAPNAMES.filter(m=>next.text.includes(m)):[];
  b.list.textContent="";
  for(const r of c.rows){if(r.head){b.list.append(el("h3",r.text));continue}
-  const l=el("label","",("obj"+(r===next?" now":"")+(got[r.key]?" got":""))),box=el("input","");box.type="checkbox";box.checked=!!got[r.key];l.style.marginLeft=(r.depth-1)*1.5+"rem";
+  const l=el("div","","obj"+(r===next?" now":"")+(got[r.key]?" got":"")),box=el("input",""),panel=b.panels[r.key]||(b.panels[r.key]=el("div","","steps maps"));box.type="checkbox";box.checked=!!got[r.key];box.setAttribute("aria-label","Done: "+r.text);
+  l.style.marginLeft=panel.style.marginLeft=(r.depth-1)*1.5+"rem";panel.hidden=!b.open.has(r.key);
   box.onchange=()=>{const i=c.rows.indexOf(r),under=[r];for(const x of c.rows.slice(i+1)){if(x.head||x.depth<=r.depth)break;under.push(x)}
    for(const x of under)if(box.checked)got[x.key]=1;else delete got[x.key];save("story",ticks);fillChapter(name)};
-  l.append(box,el("span",r.text));b.list.append(l)}}
+  const step=el("button",(panel.hidden?"▸ ":"▾ ")+r.text,"step",()=>{panel.hidden=!panel.hidden;step.textContent=(panel.hidden?"▸ ":"▾ ")+r.text;step.setAttribute("aria-expanded",!panel.hidden);
+   if(panel.hidden)b.open.delete(r.key);else{b.open.add(r.key);if(!panel.dataset.ok){panel.dataset.ok=1;showStep(panel,b.page,c,r).then(()=>{if(panel.textContent.startsWith("Couldn’t"))delete panel.dataset.ok})}}});
+  step.setAttribute("aria-expanded",!panel.hidden);l.append(box,step);b.list.append(l,panel);
+  if(r===next)b.next.onclick=()=>{if(panel.hidden)step.click();l.scrollIntoView({behavior:"smooth",block:"start"})}}
+ b.next.classList.toggle("go",!!next);if(!next)b.next.onclick=null}
 function drawStory(){const home=$("story");
  for(const [name,tag,page=name] of CHAPTERS){const d=el("details","","box"+(name==="Tour"?" tour":"")),sum=el("summary",""),count=el("span","","count"),next=el("div","Loading objectives from the wiki…","next"),list=el("div",""),maps=el("div","","maps");
   sum.append(el("strong",name),el("span",tag||"Side story","tag"),count);if(name==="Tour")d.open=true;
-  const b=chapterBoxes[name]={count,next,list,maps:[]},pics=el("button","Show wiki pictures","",()=>showMaps(maps,{wiki:"/wiki/"+encodeURIComponent(page.replace(/ /g,"_")),maps:b.maps,story:true}));
+  const b=chapterBoxes[name]={count,next,list,maps:[],page,open:new Set(),panels:{}},pics=el("button","Show wiki pictures","",()=>showMaps(maps,{wiki:"/wiki/"+encodeURIComponent(page.replace(/ /g,"_")),maps:b.maps,story:true}));
   const link=el("a","Open wiki page");link.href="https://escapefromtarkov.fandom.com/wiki/"+encodeURIComponent(page.replace(/ /g,"_"));link.target="_blank";link.rel="noopener";
   d.append(sum,next,list,pics,maps,link);home.append(d);
   getChapter(name,page).then(c=>{if(!c){next.textContent="Couldn’t load this chapter from the wiki.";return}fillChapter(name);if(c.start&&name!=="Tour")d.insertBefore(el("div","How it starts:\n"+c.start,"next"),list)})}}
