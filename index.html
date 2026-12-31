@@ -32,7 +32,7 @@ header nav button.sel{color:var(--ink);border-bottom-color:var(--acc)}
 #arefresh{background:var(--acc);border-color:var(--acc);color:var(--acct);font-weight:700}
 .cols{display:grid;grid-template-columns:16rem 1fr;gap:24px;align-items:start}
 aside h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:12px 0 6px}
-#story{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(24rem,100%),1fr));gap:12px;align-items:start}#story>*{margin:0}#story>.tour{grid-column:1/-1;border:2px solid var(--acc)}#story>[open]{grid-column:1/-1}#story summary{cursor:pointer}#story .count{float:right;color:var(--mute);font-size:.85rem}#story .next{white-space:pre-line;margin:8px 0;font-weight:700}#story .obj{display:flex;gap:8px;align-items:baseline;padding:3px 0;cursor:pointer}#story .obj input{width:auto;margin:0;flex:none}#story .got{opacity:.5;text-decoration:line-through}#story .step{background:none;border:0;padding:2px 0;margin:0;text-align:left;font:inherit;color:inherit;text-decoration:inherit;cursor:pointer}#story .step:hover{text-decoration:underline}#story .go{cursor:pointer;text-decoration:underline}#story .steps{border-left:3px solid var(--acc);padding:4px 0 8px 12px;font-weight:400}#story .steps[hidden]{display:none}#story .now{font-weight:700;color:var(--ink)}#story button{margin:10px 12px 4px 0}#story .tag{margin:0 8px}.side{margin-top:28px}
+.todo{font-weight:700;white-space:pre-line}#story{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(24rem,100%),1fr));gap:12px;align-items:start}#story>*{margin:0}#story>.tour{grid-column:1/-1;border:2px solid var(--acc)}#story>[open]{grid-column:1/-1}#story summary{cursor:pointer}#story .count{float:right;color:var(--mute);font-size:.85rem}#story .next{white-space:pre-line;margin:8px 0;font-weight:700}#story .obj{display:flex;gap:8px;align-items:baseline;padding:3px 0;cursor:pointer}#story .obj input{width:auto;margin:0;flex:none}#story .got{opacity:.5;text-decoration:line-through}#story .step{background:none;border:0;padding:2px 0;margin:0;text-align:left;font:inherit;color:inherit;text-decoration:inherit;cursor:pointer}#story .step:hover{text-decoration:underline}#story .go{cursor:pointer;text-decoration:underline}#story .steps{border-left:3px solid var(--acc);padding:4px 0 8px 12px;font-weight:400}#story .steps[hidden]{display:none}#story .now{font-weight:700;color:var(--ink)}#story button{margin:10px 12px 4px 0}#story .tag{margin:0 8px}.side{margin-top:28px}
 #places{display:flex;flex-direction:column;gap:2px}#places button{text-align:left;background:none;border:0;border-left:4px solid transparent;border-radius:0;padding:6px 10px}
 #places button:hover{background:var(--box)}#places .on{outline:0;background:var(--box);color:var(--ink);border-left-color:var(--acc);font-weight:700}#places .none{color:var(--mute);opacity:.6}
 #alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(24rem,100%),1fr));gap:12px;align-items:start}
@@ -169,7 +169,8 @@ async function load(m){
  const db={};for(const i of V(I.items)){const n=tr(ie,i.name);db[n]={...at(i.id),buy:offers[i.id]||[],sellFor:(i.sellToTrader||[]).map(p=>({priceRUB:p.priceRUB,vendor:{name:trader(p.trader)}}))}}
  if(!Object.keys(db).length)throw Error("no items in the data");const [M,me]=await Promise.all(["maps","maps_en"].map(p=>get(m,p).catch(()=>({}))));
  const maps={};for(const x of V(M.maps||M))if(x&&x.id)maps[x.id]=tr(me,x.name).replace(/^Night /,"").replace(/ 21\+$/,"");
- const tasks={};for(const t of V(T.tasks))tasks[t.id]={maps:[...new Set([t.map,...(t.objectives||[]).flatMap(o=>o.maps||[])].map(i=>maps[i]).filter(Boolean))],wiki:t.wikiLink,obj:(t.objectives||[]).map(o=>({items:o.type==="sellItem"?[]:[...new Set([o.item,o.markerItem,...(o.items||[])].map(i=>i&&(i.id||i)).filter(i=>i&&I.items[i]))].map(nm),d:tr(te,o.description||o.id),maps:(o.maps||[]).map(i=>maps[i]).filter(Boolean),opt:o.optional,n:o.count||0,fir:o.foundInRaid})),name:tr(te,t.name),trader:t.trader?trader(t.trader):"",level:t.minPlayerLevel||0,req:t.taskRequirements||[],rep:((t.finishRewards||{}).traderStanding||[]).map(x=>[trader(x.trader),+x.standing||0])};
+ const sideless=(main,list)=>[...new Set(list.filter(n=>n&&!(main&&n!==main&&/^(The Labyrinth|End of the Line)$/.test(n))))];
+ const tasks={};for(const t of V(T.tasks))tasks[t.id]={maps:sideless(t.map&&maps[t.map],[t.map,...(t.objectives||[]).flatMap(o=>o.maps||[])].map(i=>maps[i])),wiki:t.wikiLink,keys:[...new Set((t.neededKeys||[]).flatMap(k=>k.keys||[]).map(i=>i&&(i.id||i)).filter(i=>i&&I.items[i]))].map(nm),obj:(t.objectives||[]).map(o=>({items:o.type==="sellItem"?[]:[...new Set([o.item,o.markerItem,...(o.items||[])].map(i=>i&&(i.id||i)).filter(i=>i&&I.items[i]))].map(nm),d:tr(te,o.description||o.id),maps:sideless(t.map&&maps[t.map],(o.maps||[]).map(i=>maps[i])),opt:o.optional,n:o.count||0,fir:o.foundInRaid})),name:tr(te,t.name),trader:t.trader?trader(t.trader):"",level:t.minPlayerLevel||0,req:t.taskRequirements||[],rep:((t.finishRewards||{}).traderStanding||[]).map(x=>[trader(x.trader),+x.standing||0])};
  const guns=V(I.items).filter(i=>i.properties&&i.properties.caliber&&(i.properties.propertiesType==="ItemPropertiesWeapon"||(i.types||[]).includes("gun"))).map(i=>({name:tr(ie,i.name),short:tr(ie,i.shortName||""),cal:i.properties.caliber}));
  const treq={};for(const x of V(R))treq[tr(re,x.name)]=(x.levels||[]).map(l=>({ll:l.level,pl:l.requiredPlayerLevel||0,rep:l.requiredReputation||0}));
  const tface=V(R).map(x=>[tr(re,x.name),x.imageLink||""]);
@@ -264,7 +265,7 @@ async function guide(page){
  const j=await (await fetch("https://escapefromtarkov.fandom.com/api.php?action=parse&prop=text&redirects=1&format=json&origin=*&page="+encodeURIComponent(page))).json();if(!j.parse)throw Error("page not found");
  const doc=new DOMParser().parseFromString(j.parse.text["*"],"text/html"),out=[];let on=false,cur=null;
  for(const n of doc.querySelectorAll("h2,h3,h4,p,li,img")){const words=()=>n.textContent.replace(/\[\s*\]|\[edit[^\]]*\]/g,"").replace(/\s+/g," ").trim();
-  if(n.tagName==="H2"){on=/guide/i.test(n.textContent);continue}
+  if(n.tagName==="H2"){on=/guide/i.test(n.textContent);if(on)out.push(cur={title:"",text:[],pics:[]});continue}
   if(!on)continue;
   if(/^H[34]$/.test(n.tagName)){cur={title:words(),text:[],pics:[]};if(cur.title!=="Rewards")out.push(cur);continue}
   if(!cur)continue;
@@ -285,15 +286,28 @@ function matchSteps(rows,sections){const found={},heads=sections.map(x=>wordsOf(
  // "Ensure access to X" only groups the steps under it, so show the first of those.
  rows.forEach((r,i)=>{const sub=rows[i+1];if(/^Ensure access/.test(r.text)&&sub&&sub.depth>r.depth&&found[sub.key])found[r.key]=found[sub.key]});
  return found}
+// Pictures stay tucked away until asked for. With none, offer one plain map.
+function pictureButton(box,pics,map){if(!pics.length&&!map)return;
+ const out=el("div",""),b=el("button",pics.length?"Show "+pics.length+(pics.length>1?" pictures":" picture"):"Show "+map+" map","",async()=>{b.hidden=true;
+  if(pics.length){for(const p of pics)picture(out,p,/map/i.test(p.cap)?"Map":"Picture");return}
+  const all=await wikiImages(map).catch(()=>[]),p=all.find(p=>p.isMap||/map/i.test(p.head));if(p)picture(out,p,map+" map: your spot is NOT marked");else out.append(el("div","Couldn’t find a map on the wiki."))});
+ box.append(b,out)}
+async function showHow(box,t){box.textContent="Loading the wiki guide…";
+ try{const page=t.wiki&&t.wiki.includes("/wiki/")&&decodeURIComponent(t.wiki.split("/wiki/")[1].split("#")[0]);if(!page)throw Error("no wiki page");
+  const parts=await guide(page);box.textContent="";
+  for(const x of parts){if(x.text.length&&x.title)box.append(el("h3",x.title));for(const line of x.text)box.append(el("div",line,"ent"))}
+  if(!box.textContent)box.append(el("div","The wiki has no written guide for this task. Follow the steps above."));
+  pictureButton(box,parts.flatMap(x=>x.pics),t.maps[0])}
+ catch(e){box.textContent="Couldn’t load the wiki guide ("+e.message+").";pictureButton(box,[],t.maps[0])}}
 async function showStep(box,page,c,r){box.textContent="Loading this step from the wiki…";
- try{const sections=await guide(page),m=matchSteps(c.rows,sections)[r.key],sec=m&&sections[m.i];
+ try{const sections=(await guide(page)).filter(x=>x.title),m=matchSteps(c.rows,sections)[r.key],sec=m&&sections[m.i];
   const maps=MAPNAMES.filter(n=>(r.text+" "+(sec?sec.title:"")).includes(n));box.textContent="";
   if(maps.length)box.append(el("div","Map: "+maps.join(", "),"tag"));
   if(sec){box.append(el("h3",(m.exact?"Wiki guide: ":"No guide section for this exact step. Nearest one: ")+sec.title));
    for(const t of sec.text)box.append(el("div",t,"ent"));if(!sec.text.length&&!sec.pics.length)box.append(el("div","The wiki has no written details for this step yet."));
-   for(const p of sec.pics)picture(box,p,"Guide picture")}
+   }
   else box.append(el("div","The wiki has no guide for this step yet."));
-  if(!sec||!sec.pics.length)for(const n of maps){const all=await wikiImages(n).catch(()=>[]);for(const p of all.filter(p=>p.isMap||/map/i.test(p.head)).slice(0,1))picture(box,p,n+" overview: your spot is NOT marked")}}
+  pictureButton(box,sec?sec.pics:[],maps[0])}
  catch(e){box.textContent="Couldn’t load this step from the wiki ("+e.message+"). Click it twice to try again."}}
 const chapterBoxes={};
 function fillChapter(name){const b=chapterBoxes[name],c=storyText[name];if(!c)return;
@@ -327,13 +341,16 @@ function drawActive(){const list=$("alist"),bar=$("places");list.textContent="";
  if(!ids.length){list.append(el("p",Object.keys(TASKS).length?"No active side quests found yet. Click Refresh in the top menu.":"Task data is still loading."));return}
  const shown=ids.filter(id=>at(id,place)).sort((a,b)=>TASKS[a].name.localeCompare(TASKS[b].name));
  if(!shown.length)list.append(el("p","No active side quests for "+place+"."));
- for(const id of shown){const t=TASKS[id],d=el("details","","box"),maps=el("div","","maps");
+ for(const id of shown){const t=TASKS[id],d=el("details","","box");
   d.append(el("summary",t.name+(t.trader?" ("+t.trader+")":"")+(t.maps.length?" · "+t.maps.join(", "):"")));
-  const sec=el("div","","sec");sec.append(el("h3","What you’re doing"));
-  for(const o of t.obj)sec.append(el("div",(o.opt?"Optional: ":"")+o.d+(o.n>1?" (x"+o.n+")":"")+(o.fir?", found in raid":"")+(o.maps.length?"\nMap: "+o.maps.join(", "):"")+o.items.slice(0,4).map(n=>"\n"+n+": "+shop(DB[n]?DB[n].buy:[])).join(""),"ent"));
-  d.append(sec,el("h3","Where to go"),maps);
+  const sec=el("div","","sec"),how=el("div","","maps"),line=o=>o.d+(o.n>1?" (x"+o.n+")":"")+(o.fir?", found in raid":"")+(o.maps.length?" ["+o.maps.join(", ")+"]":"")+o.items.slice(0,4).map(n=>"\n   "+n+": "+shop(DB[n]?DB[n].buy:[])).join("");
+  const must=t.obj.filter(o=>!o.opt),may=t.obj.filter(o=>o.opt);
+  sec.append(el("h3","Do this"));must.forEach((o,i)=>sec.append(el("div",(i+1)+". "+line(o),"ent todo")));
+  if(t.keys&&t.keys.length)sec.append(el("div","Keys you may need: "+t.keys.slice(0,6).join(", "),"ent"));
+  if(may.length){sec.append(el("h3","Optional, you can skip"));for(const o of may)sec.append(el("div",line(o),"ent"))}
+  d.append(sec,el("h3","How and where"),how);
   if(t.wiki){const a=el("a","Open wiki page");a.href=t.wiki;a.target="_blank";a.rel="noopener";d.append(a)}
-  let loaded=false;d.ontoggle=()=>{if(d.open&&!loaded){loaded=true;showMaps(maps,t)}};list.append(d)}}
+  let loaded=false;d.ontoggle=()=>{if(d.open&&!loaded){loaded=true;showHow(how,t)}};list.append(d)}}
 async function apply(files){const m=x=>$("am").textContent=x;
  const {state,modes}=await readLogs(files),ids=Object.keys(state);
  if(!modes)return m("No game logs found. Pick the Logs folder inside your Tarkov install.");
