@@ -1,6 +1,6 @@
 # Checks
 
-These open the real `index.html` in Chrome, with the network blocked, and check ammo search, ammo tiers, game log reading and seasons. The app itself needs none of this: it is still one file with no build step.
+These open the real `index.html` in Chrome, with the network blocked, and check ammo search, ammo tiers, game log reading, built hideout upgrades and seasons. The app itself needs none of this: it is still one file with no build step.
 
 ```
 cd tests
