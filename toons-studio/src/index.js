@@ -6,6 +6,7 @@ import {draw as motionTest, DUR as motionSeconds, poses} from './shorts/motion-t
 import {draw as forestRun, DUR as forestRunSeconds, backPoses} from './shorts/forest-run-test.js';
 import {scavLooks, pmcLooks, lineup} from './shorts/outfit-sheet.js';
 import {draw as scavDeathTest, DUR as scavDeathSeconds, deathSheet, scavSheet} from './shorts/scav-death-test.js';
+import {showcase, drawSheets, inHands, PAGES} from './shorts/gun-sheet.js';
 
 const FPS = 60;
 
@@ -35,6 +36,9 @@ const SHORTS = [{id: 'ben-vs-santa', component: cartoon(benVsSanta, 'ben-vs-sant
   {id: 'outfit-lineup', component: cartoon(lineup), seconds: 1},
   {id: 'outfit-scavs', component: cartoon(scavLooks), seconds: 1},
   {id: 'outfit-pmcs', component: cartoon(pmcLooks), seconds: 1},
+  {id: 'gun-showcase', component: cartoon(showcase), seconds: 1},
+  {id: 'gun-sheets', component: cartoon(drawSheets), seconds: PAGES},
+  {id: 'gun-in-hands', component: cartoon(inHands), seconds: 1},
   {id: 'scav-sheet', component: cartoon(scavSheet), seconds: 1}];
 
 registerRoot(() =>
