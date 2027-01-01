@@ -73,6 +73,8 @@ someone else's artwork, so git ignores them here. Never commit voice recordings 
 - Any look can hold any gun in src/guns: holdGun(pose, aimGun(pose, id)) or lowReadyGun(pose, 1, id), and
   backPose(pose, u, {id}) from behind.
 - Preview: "outfit-lineup", "outfit-scavs", "outfit-pmcs".
+- Ben's hair lies flatter since Ben vs Santa. That short keeps the old hair (head: benFluffy) through drawBen().
+  New shorts use drawCharacter('ben', ...).
 - Changing a shared piece changes Ben vs Santa. Compare still frames before and after.
 
 ## Sound
