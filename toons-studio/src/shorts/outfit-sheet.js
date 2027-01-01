@@ -54,7 +54,7 @@ export function lineup() {
   g.restore();
 }
 
-// Ben's current hair on the left and the flatter version on the right: close up, whole body and from behind.
+// Ben's current hair on the left and the one that is flatter from the side on the right: close up, whole body and from behind.
 export function benHair() {
   g.save();
   back();
