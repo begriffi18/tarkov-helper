@@ -21,7 +21,7 @@ button{font:inherit;color:var(--ink);background:var(--box);border:1px solid var(
 .box{background:var(--box);padding:16px;margin:12px 0;border-radius:6px}.box h2{margin:0 0 8px;font-size:1.3rem}.box a{display:block;margin-top:10px}a{color:inherit}
 #plist{max-height:50vh;overflow:auto}#plist label{display:block;padding:3px 0}#plist input{width:auto}#pq{font-size:1rem;padding:8px;margin:8px 0}
 .box>strong{display:block;font-size:1.2rem}.sec{margin-top:12px;border-top:1px solid var(--mute);padding-top:8px}.sec h3{margin:0 0 4px;font-size:1rem}.ent{padding:3px 0 3px 12px}
-.ent{white-space:pre-line}.sec .ent+.ent{margin-top:8px}#plist input,#lvl{width:auto}#lvl{font-size:1rem;width:5em;padding:4px;margin:6px 0}
+.ent{white-space:pre-line}.sec .ent+.ent{margin-top:8px}.up{display:flex;gap:8px;align-items:baseline;padding:3px 0 3px 12px;cursor:pointer}.up input{width:auto;margin:0;flex:none}.up.got{opacity:.6;text-decoration:line-through}#hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(13rem,100%),1fr));gap:12px;margin-top:8px}#plist input,#lvl{width:auto}#lvl{font-size:1rem;width:5em;padding:4px;margin:6px 0}
 summary{cursor:pointer;font-weight:700}.maps img{display:block;max-width:100%;margin-top:8px}
 .tag{margin-top:14px;font-weight:700}#places .on{background:var(--ink);color:var(--bg)}
 main{max-width:100rem;padding:0 24px 24px}#ammo,#items{max-width:48rem;margin:auto}
@@ -55,7 +55,7 @@ aside h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var
 <div id="ammo"><div class="legend"><span class="g">Top tier · pen 45+</span><span class="b">Average · 35–44</span><span class="y">Ben is using this · 25–34</span><span class="r">Sell · under 25</span></div><div class="two"><section><h2 class="h">Look up a round or a gun</h2><input id="q" placeholder="Type ammo: bp, m855, 545 ps" autocomplete="off" aria-label="Search ammo">
 <input id="gq" placeholder="Or type a gun: m4a1, ak74, mp133" autocomplete="off" aria-label="Search guns"><div id="gout"></div><div id="out"></div><p>Enter selects your text, so just type the next round. Pen values checked against tarkov.dev on 30 December 2026.</p></section><section><div class="box"><h2>Check a stash screenshot</h2><p>In game press Win+Shift+S, drag around your ammo, then press Ctrl+V here. Click a colored box for details.</p><input id="shotfile" type="file" accept="image/*" aria-label="Choose a screenshot"><div id="sstat" role="status"></div><canvas id="shot" hidden></canvas><div id="sinfo"></div></div></section></div></div>
 <div id="active" hidden><h2 class="h">Story</h2><p>Tour comes first. Click a step to see what to do and where. Refresh ticks the Tour steps your raids prove; tick anything else yourself.</p><div id="story"></div><h2 class="h side">Side quests</h2><p>Pick a map on the left, then click a task for what to do and pictures. Press Refresh after a raid.</p><div class="cols"><aside><h2>Location</h2><div id="places"></div></aside><div id="alist"></div></div><p>Your logs show which tasks are active, not how far along each objective is.</p></div>
-<div id="items" hidden><h2 class="h">Should I keep this item?</h2><p>Shows who sells it, which tasks, hideout upgrades, barters and crafts use it, and who pays the most.</p><input id="iq" placeholder="Type an item: desmond cd" autocomplete="off" aria-label="Search items"><div id="iout"></div><p id="st"></p><p>Tasks your game logs show as finished are ignored. Partial hand-ins aren’t counted. Prices and barters may differ on a seasonal character.</p></div>
+<div id="items" hidden><h2 class="h">Should I keep this item?</h2><p>Shows who sells it, which tasks, hideout upgrades, barters and crafts use it, and who pays the most.</p><input id="iq" placeholder="Type an item: desmond cd" autocomplete="off" aria-label="Search items"><div id="iout"></div><p id="st"></p><details id="hide" class="box" hidden><summary>My hideout: <span id="hcount"></span></summary><p>Tick the upgrades you’ve built and item advice stops counting them. Ticking a level ticks the ones below it. Saved in this browser.</p><div id="hlist"></div></details><p>Tasks your game logs show as finished are ignored. Partial hand-ins aren’t counted. Prices and barters may differ on a seasonal character.</p></div>
 <div id="rec" hidden><h2 class="h">Loadouts from traders</h2><p>Set your loyalty levels and the loadouts update.</p><div class="box"><h2>Your levels</h2><div id="levels"><label>PMC level (for tasks) <input id="lvl" type="number" min="1" max="79"></label></div></div><div id="loads"></div><p>Cash offers from traders at your loyalty levels, using this season’s trader prices from tarkov.dev. Offers locked behind a task count only once your logs show it finished. Trader stock limits and repair costs aren’t included, and attachments are only what the sold build comes with.</p></div>
 <div id="toons" hidden><h2 class="h">Ben vs Santa</h2><p>One minute, no sound yet. Bloody.</p><video id="toon" controls playsinline preload="none" poster="toons/ben-vs-santa.jpg" src="toons/ben-vs-santa.mp4" aria-label="Ben vs Santa cartoon"></video></div>
 </main><script>
@@ -177,7 +177,7 @@ async function load(m){
  const treq={};for(const x of V(R))treq[tr(re,x.name)]=(x.levels||[]).map(l=>({ll:l.level,pl:l.requiredPlayerLevel||0,rep:l.requiredReputation||0}));
  const tface=V(R).map(x=>[tr(re,x.name),x.imageLink||""]);
  return {tface,treq,db,all,guns,ammo,gear:V(gear),tasks,places:[...new Set(Object.values(maps))].sort()}}
-function ingest(d,which){DB=d.db;ALL=d.all;TASKS=d.tasks;TREQ=d.treq;TFACE=d.tface;PLACES=d.places;GUNS=d.guns;GEAR=d.gear;matchAmmo(d.ammo);draw();findGun();drawRec();drawActive();N.length=0;for(const n in DB)N.push(n);status=which+" data loaded from tarkov.dev.";find();note()}
+function ingest(d,which){DB=d.db;ALL=d.all;TASKS=d.tasks;TREQ=d.treq;TFACE=d.tface;PLACES=d.places;GUNS=d.guns;GEAR=d.gear;matchAmmo(d.ammo);draw();findGun();drawRec();drawActive();N.length=0;for(const n in DB)N.push(n);status=which+" data loaded from tarkov.dev.";find();drawHide();note()}
 load("pvp-season").then(d=>ingest(d,"Seasonal")).catch(()=>load("regular").then(d=>ingest(d,"Regular (not seasonal)")))
 .catch(e=>{status="Couldn’t load item data ("+e.message+"). Wiki links still work.";note()});
 let ALL=new Map(),done={};try{done=JSON.parse(localStorage.getItem("done"))||{}}catch(e){}
@@ -404,13 +404,25 @@ function choose(){if(window.showDirectoryPicker)readFolder();else{bar.hidden=tru
 $("arefresh").onclick=()=>{if(logDir)return readFolder();copyBtn.textContent="Copy path";bar.hidden=false;say("Follow the two steps below. You only need to do this once.")};
 function note(){$("st").textContent=status}
 const uniq=a=>[...new Set(a)];
+// Hideout upgrades share the "done" record with tasks, under "h:<station>:<level>". Levels are built in order.
+function setBuilt(k,on){const cut=k.lastIndexOf(":")+1,lv=+k.slice(cut);
+ for(const x of ALL.keys())if(x.startsWith(k.slice(0,cut))){const l=+x.slice(cut);if(on&&l<=lv)done[x]=1;else if(!on&&l>=lv)delete done[x]}
+ save("done",done);find();syncHide()}
+function upgrade(k,text){const l=el("label","","up"+(done[k]?" got":"")),c=el("input","");c.type="checkbox";c.checked=!!done[k];c.dataset.k=k;
+ c.onchange=()=>{const box=l.closest("#iout");setBuilt(k,c.checked);if(box){const again=[...box.querySelectorAll("input")].find(x=>x.dataset.k===k);if(again)again.focus()}};
+ l.append(c,el("span",text));return l}
+function syncHide(){const all=[...$("hlist").querySelectorAll("input")];for(const c of all){c.checked=!!done[c.dataset.k];c.parentNode.classList.toggle("got",c.checked)}
+ $("hcount").textContent=all.filter(c=>c.checked).length+" of "+all.length+" upgrades built"}
+function drawHide(){const by={};for(const [k,n] of ALL)if(k.startsWith("h:")){const s=n.replace(/^Hideout: /,"").replace(/ \d+$/,"");(by[s]||(by[s]=[])).push(k)}
+ $("hlist").textContent="";for(const s of Object.keys(by).sort()){const g=el("div","");g.append(el("strong",s));for(const k of by[s])g.append(upgrade(k,"Level "+k.slice(k.lastIndexOf(":")+1)));$("hlist").append(g)}
+ $("hide").hidden=!Object.keys(by).length;syncHide()}
 function facts(box,n){const i=DB&&DB[n];if(!i){box.append(el("div",status));return}
- const t=uniq(i.usedInTasks.filter(x=>!done[x.k]).map(x=>x.name)),hd=i.hide.filter(x=>!done[x.k]).map(x=>x.name),b=uniq(i.bartersUsing.map(x=>x.trader.name+" "+x.level+" → "+x.gives)),c=uniq(i.craftsUsing.map(x=>x.station.name+" "+x.level+" → "+x.gives));
+ const t=uniq(i.usedInTasks.filter(x=>!done[x.k]).map(x=>x.name)),hd=i.hide.filter(x=>!done[x.k]),b=uniq(i.bartersUsing.map(x=>x.trader.name+" "+x.level+" → "+x.gives)),c=uniq(i.craftsUsing.map(x=>x.station.name+" "+x.level+" → "+x.gives));
  box.append(el("strong",t.length||hd.length?"KEEP if you still need it":b.length||c.length?"Optional: barter or craft use":"SELL: nothing left uses it"));
  const line=(h,a)=>{if(!a.length)return;const sec=el("div","","sec");sec.append(el("h3",h));
   a.forEach(x=>sec.append(el("div",x,"ent")));box.append(sec)};
  line("Buy from",[shop(i.buy,true)]);
- line("Tasks",taskLines(i.usedInTasks));line("Hideout",hd);line("Barters",b);line("Crafts",c);
+ line("Tasks",taskLines(i.usedInTasks));if(i.hide.length){const sec=el("div","","sec");sec.append(el("h3","Hideout (tick what you’ve built)"));for(const x of i.hide)sec.append(upgrade(x.k,x.name));box.append(sec)}line("Barters",b);line("Crafts",c);
  const best=i.sellFor.filter(x=>x.vendor.name!=="Flea Market").sort((a,b)=>b.priceRUB-a.priceRUB)[0];
  line("Sell to",[best?best.vendor.name+": about "+best.priceRUB.toLocaleString()+" ₽":"No trader price listed."])}
 note();
