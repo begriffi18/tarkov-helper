@@ -131,7 +131,7 @@ function show(n,rest){iout.textContent="";const box=el("div","","box");box.appen
  box.append(link("Open wiki: tasks, barters, crafts, traders",n));iout.append(box);
  if(rest.length){iout.append(el("p","Or did you mean:"));rest.forEach(x=>iout.append(el("button",x,"row",()=>show(x,[n,...rest.filter(y=>y!==x)]))))}}
 const NICK={gpu:"graphics card",btc:"physical bitcoin",bitcoin:"physical bitcoin",ifak:"ifak individual first aid",moonshine:"moonshine",tetriz:"tetriz"};
-function find(){const w=words(NICK[norm(iq.value)]||iq.value);iout.textContent="";if(!w.length)return;
+function find(){syncHide();const w=words(NICK[norm(iq.value)]||iq.value);iout.textContent="";if(!w.length)return;
  const match=fz=>N.filter(n=>{const t=norm(n),k=words(n);return w.every(x=>t.includes(x)||(fz&&k.some(y=>near(x,y))))});
  let h=match(false);if(!h.length)h=match(true);
  const sc=n=>w.filter(x=>words(n).includes(x)).length;
@@ -407,7 +407,7 @@ const uniq=a=>[...new Set(a)];
 // Hideout upgrades share the "done" record with tasks, under "h:<station>:<level>". Levels are built in order.
 function setBuilt(k,on){const cut=k.lastIndexOf(":")+1,lv=+k.slice(cut);
  for(const x of ALL.keys())if(x.startsWith(k.slice(0,cut))){const l=+x.slice(cut);if(on&&l<=lv)done[x]=1;else if(!on&&l>=lv)delete done[x]}
- save("done",done);find();syncHide()}
+ save("done",done);find()}
 function upgrade(k,text){const l=el("label","","up"+(done[k]?" got":"")),c=el("input","");c.type="checkbox";c.checked=!!done[k];c.dataset.k=k;
  c.onchange=()=>{const box=l.closest("#iout");setBuilt(k,c.checked);if(box){const again=[...box.querySelectorAll("input")].find(x=>x.dataset.k===k);if(again)again.focus()}};
  l.append(c,el("span",text));return l}

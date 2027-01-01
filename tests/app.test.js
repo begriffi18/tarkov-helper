@@ -128,3 +128,26 @@ test("game logs: choosing a Logs folder reports what it found", async t => {
   await page.locator("input[webkitdirectory]").setInputFiles(dir);
   await page.locator("#am").filter({ hasText: "Found 1 completed and 1 active" }).waitFor();
 });
+
+// ---- Hideout upgrades ----
+
+test("hideout: built upgrades stop counting towards KEEP, and survive a reload", async () => {
+  const loadItem = () => page.evaluate(() => {
+    DB = { Bolts: { usedInTasks: [], bartersUsing: [], craftsUsing: [], buy: [], sellFor: [],
+      hide: [1, 3].map(l => ({ name: `Lavatory ${l} (x5)`, k: `h:lav:${l}` })) } };
+    ALL = new Map([["h:lav:1", "Hideout: Lavatory 1"], ["h:lav:2", "Hideout: Lavatory 2"], ["h:lav:3", "Hideout: Lavatory 3"]]);
+    N.splice(0, N.length, "Bolts"); drawHide(); iq.value = "bolts"; tab("t2"); find();
+  });
+  const advice = () => page.locator("#iout").innerText(), built = () => page.locator("#hcount").innerText();
+  await loadItem();
+  assert.match(await advice(), /KEEP/);
+  await page.getByLabel("Lavatory 3").check(); // also ticks levels 1 and 2
+  assert.match(await advice(), /SELL: nothing left uses it/);
+  assert.match(await built(), /^3 of 3/);
+  await page.reload();
+  await loadItem();
+  assert.match(await advice(), /SELL/);
+  await page.getByLabel("Lavatory 1").uncheck(); // also unticks the levels above
+  assert.match(await advice(), /KEEP/);
+  assert.match(await built(), /^0 of 3/);
+});
