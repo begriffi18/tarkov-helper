@@ -1,0 +1,15 @@
+{
+  "name": "tarkov-toons",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.js",
+    "render": "remotion render src/index.js ben-vs-santa out/ben-vs-santa.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.553",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.553"
+  }
+}

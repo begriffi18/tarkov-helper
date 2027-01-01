@@ -1,0 +1,6 @@
+# Ben
+Tall, white, thick swept brown hair, shorter eyebrows. No helmet, no armband.
+Black puffer vest over a red/black plaid flannel with rolled sleeves, black watch on the
+left wrist, pale grey-white gloves, dark charcoal cargo pants with knee patches, dark boots,
+dark neck gaiter. Reference: references/ben-in-game.png (hair and no armband differ on purpose).
+Code: src/characters/ben.js
