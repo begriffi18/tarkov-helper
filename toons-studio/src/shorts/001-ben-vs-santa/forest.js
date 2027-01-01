@@ -64,7 +64,7 @@ function upThePath(u, W3) {
   const hit = u - S1_HIT, sx = S1[0] - Math.max(0, 2.9 - u) * RUN, sk = kickAt(u, S1_SHOTS), raise = ease(sg(u, 2.8, 3.05));
   let q = raise < 1 ? mixQ(benRun(u + 0.2), shooting(), raise) : shooting(sk);
   q = raise < 1 ? holdAkm(q, {p: [lerp(q.neck[0] + 38, 78, raise), lerp(q.neck[1] + 92, -274, raise)], ang: lerp(0.42, -0.04, raise)}) : q;
-  if (hit > 0) { q = scavDeath(hit, {from: q, flat: ease(sg(hit, 0.8, 1.15))}); delete q.akm; }
+  if (hit > 0) { q = scavDeath(hit, {from: q, flat: ease(sg(hit, 0.8, 1.15))}); delete q.held; }
   const gunDrop = sg(hit, 0, 0.45);
   scene([...W3, ...TREES, ...landed(u, S1_HITS), bloodPool(S1[0] - 0.75, S1[1] - 0.12, Math.pow(sg(hit, 0.9, 5), 0.6), 0.85, 23),
     ...(u > 1.2 ? [ground(sx, S1[1], () => scav('worker', q, {hit, wide: hit > 0, hatOff: hit > 0.05}))] : []),
@@ -149,7 +149,7 @@ function reloading(u) {
   const near = keyed([[0, {p: grip}], [R.seat + 0.06, {p: grip}], [R.rack, {p: bolt}], [R.rack + 0.13, {p: pulled}], [R.slam, {p: bolt}], [R.done, {p: grip}]], u).p;
   [q.elF, q.wrF] = ik2(q.shF, hand, 66, 60, -1);
   [q.elN, q.wrN] = ik2(q.shN, [near[0] - 10, near[1]], 66, 60, -1);
-  Object.assign(q, {akm: gun, hdF: [0.6, -1], hdN: [1, -0.1], openN: false, openF: false});
+  Object.assign(q, {held: gun, hdF: [0.6, -1], hdN: [1, -0.1], openN: false, openF: false});
   const item = () => {
     if (u > R.out) { // the empty one drops and stays on the ground
       const a = u - R.out, y = Math.min(mag[1] + 20 + 900 * a * a, -8);
@@ -166,7 +166,7 @@ function inCover(u, W3) {
   let q = r.q;
   if (up > 0) {
     const s = shooting(kick), raised = mixQ(q, s, up);
-    q = holdAkm(raised, {p: [lerp(q.akm.p[0], s.akm.p[0], up), lerp(q.akm.p[1], s.akm.p[1], up)], ang: lerp(q.akm.ang, s.akm.ang, up)}, [1, -0.1], [1, -0.1]);
+    q = holdAkm(raised, {p: [lerp(q.held.p[0], s.held.p[0], up), lerp(q.held.p[1], s.held.p[1], up)], ang: lerp(q.held.ang, s.held.ang, up)}, [1, -0.1], [1, -0.1]);
   }
   q = packed(q, lerp(CROUCH.lean, 0.2, up));
   scene([...base(W3), ground(COVX, AZ, () => ben(q, {hurt: 1, item: r.item}, {grit: u > 3.2 || kickAt(u, CHIPS, 0.25) > 0, angry: u > 3}))], outsideArena);
@@ -180,7 +180,7 @@ function inCover(u, W3) {
     }
   });
   COVER_SHOTS.forEach((at, i) => casing(COVX, AZ, u - at, 1, i));
-  const m = scrOf(COVX, AZ, ...gunPoint(q.akm, AKM.muzzle));
+  const m = scrOf(COVX, AZ, ...gunPoint(q.held, AKM.muzzle));
   return () => {
     CHIPS.forEach((at, i) => { const p = proj([LOG + 0.34, 0.62 + (i % 3) * 0.16, AZ - 0.5]); if (p) streak([1330, 180 + i * 12], [p.x, p.y], sg(u, at - 0.09, at + 0.02)); });
     COVER_SHOTS.forEach((at, i) => streak(m, [1340, m[1] - 14 + i * 6], (u - at) / 0.09));
@@ -282,7 +282,7 @@ function theAxeMan(u, W3) {
   // he scans the trees, hears him, and his head comes round before his body does
   const idle = 1 - ease(sg(u, TURN - 0.2, TURN)), hears = ease(sg(u, TURN - 0.24, TURN - 0.06)) * (1 - ease(sg(u, TURN, TURN + 0.12)));
   let b = mixQ(shooting(u < 3 ? kick : 0), benWalk(0.06 + BACK / WALK * (1 - back)), settle);
-  for (const k of ['akm', 'hdN', 'hdF']) delete b[k];
+  for (const k of ['held', 'hdN', 'hdF']) delete b[k];
   const low = lowReadyGun(b), high = ease(sg(u, TURN - 0.1, TURN + 0.1)), hip = {p: [70 - kick * 14, lerp(-290, -264, high)], ang: 0.02 - kick * 0.14 + 0.09 * Math.sin(u * 3.2) * idle};
   const p = [b.neck[0] + 26, b.neck[1] + 62], aim = Math.atan2(-HEAD[1] / 0.0042857 - p[1], (bx - HEAD[0]) / 0.0042857 - p[0]);
   const down = {p: [p[0] - kick * 6, p[1] - kick * 12], ang: aim - kick * 0.14};
@@ -290,7 +290,7 @@ function theAxeMan(u, W3) {
   b = packed(holdAkm(b, {p: [pick(0), pick(1)], ang: lerp(lerp(hip.ang, low.ang, settle), down.ang, aimDown)}, [0.9, 0.1], [0.95, 0.1]), lerp(0.2, 0.04, settle));
   const breath = Math.sin(u * 5.5) * (0.6 + 0.6 * settle);
   for (const k of ['neck', 'head', 'shN', 'shF', 'elN', 'elF', 'wrN', 'wrF']) b[k] = [b[k][0], b[k][1] + breath * 1.6];
-  b.akm = {...b.akm, p: [b.akm.p[0], b.akm.p[1] + breath * 1.6]};
+  b.held = {...b.held, p: [b.held.p[0], b.held.p[1] + breath * 1.6]};
   b.tilt = (b.tilt || 0) - 0.3 * hears + 0.05 * Math.sin(u * 3.2) * idle;
   b.head = [b.head[0] - 15 * hears, b.head[1] - 3 * hears];
   const look = ease(sg(u, 2.4, 2.8)) * (1 - done);
@@ -306,13 +306,13 @@ function theAxeMan(u, W3) {
   spraying(u, C_HITS);
   spraying(u, last);
   R_SHOTS.concat(LAST).forEach((at, i) => casing(bx, AZ, u - at, -1, i));
-  const gp = gunPoint(b.akm, AKM.muzzle), m = scrOf(bx, AZ, -gp[0], gp[1]);
+  const gp = gunPoint(b.held, AKM.muzzle), m = scrOf(bx, AZ, -gp[0], gp[1]);
   dust(...scrOf(cx + 0.5, AZ - 0.1, 0, -4), sg(hit, 0.85, 1.5), 1.2, 9);
   dust(...scrOf(HEAD[0], AZ - 0.15, 0, -2), sg(u, LAST + 0.02, LAST + 0.6), 1.1, 5);
   return () => {
     R_SHOTS.forEach((at, i) => { const w = C_HITS[Math.min(i, 2)].shot.from; streak(m, scrAt(...w), (u - at) / 0.03); });
     streak(m, scrAt(...HEAD), (u - LAST) / 0.03);
-    if (kick > 0.25) { g.save(); g.translate(...m); g.scale(-1, 1); g.rotate(b.akm.ang); muzzle(0, 0, kick, 0.9, Math.round(u * 60)); g.restore(); }
+    if (kick > 0.25) { g.save(); g.translate(...m); g.scale(-1, 1); g.rotate(b.held.ang); muzzle(0, 0, kick, 0.9, Math.round(u * 60)); g.restore(); }
   };
 }
 const HAT_PATH = [[CX + 0.4, 1.5, AZ - 0.2], [CX + 0.1, 0, AZ - 0.75]];

@@ -1,7 +1,7 @@
 // Ben's skeleton: bone lengths plus walk and run cycles.
 // u is the position in one cycle (0 to 1). One cycle is two steps.
 // The output is a set of joints that drawBen() already knows how to draw.
-import {ik2} from './ben.js';
+import {ik2} from './poses.js';
 
 const BONE = {thigh: 98, shin: 96, torso: 134, upperArm: 66, foreArm: 60};
 const TAU = Math.PI * 2;
