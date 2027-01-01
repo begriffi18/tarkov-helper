@@ -1,0 +1,12 @@
+// Ben's hand-made poses, blending between poses, and the two-bone reach. No drawing in here.
+import {lerp} from '../lib/fx.js';
+
+export const POSES={
+ ready:{hip:[0,-205],neck:[14,-338],head:[26,-386],shF:[46,-312],elF:[78,-262],wrF:[108,-300],hipF:[18,-200],knF:[66,-116],anF:[74,-22],toeF:[116,-6],hipN:[-18,-198],knN:[-52,-108],anN:[-88,-24],toeN:[-56,-6],shN:[-24,-308],elN:[-46,-244],wrN:[2,-258],hdN:[1,-.6],hdF:[.4,-1]},
+ walk:{hip:[0,-212],neck:[8,-346],head:[18,-394],shF:[36,-320],elF:[72,-268],wrF:[104,-288],hipF:[10,-208],knF:[26,-112],anF:[-30,-44],toeF:[-4,-20],hipN:[-10,-206],knN:[44,-118],anN:[66,-24],toeN:[110,-14],shN:[-26,-316],elN:[-56,-254],wrN:[-58,-196],openF:true,openN:true,shadow:10},
+ spot:{hip:[-8,-206],neck:[-12,-340],head:[-4,-390],shF:[20,-314],elF:[62,-276],wrF:[92,-316],hipF:[10,-200],knF:[50,-112],anF:[70,-22],toeF:[112,-10],hipN:[-24,-200],knN:[-42,-104],anN:[-66,-22],toeN:[-28,-6],shN:[-46,-310],elN:[-92,-264],wrN:[-100,-314],openF:true,openN:true,hdF:[1,-.7],hdN:[-.2,-1]},
+ shoot:{hip:[-14,-176],neck:[14,-304],head:[40,-350],tilt:.08,shF:[40,-280],elF:[86,-236],wrF:[134,-270],hipF:[6,-172],knF:[86,-112],anF:[92,-22],toeF:[136,-6],hipN:[-34,-170],knN:[-74,-86],anN:[-142,-38],toeN:[-122,-6],shN:[-18,-276],elN:[-32,-220],wrN:[36,-252],hdN:[1,-.2],hdF:[1,-.3],gun:[[78,-274],-.04]},
+ loot:{hip:[-34,-128],neck:[6,-254],head:[30,-296],tilt:.12,shF:[34,-230],elF:[76,-178],wrF:[118,-144],hipF:[-14,-124],knF:[64,-126],anF:[50,-22],toeF:[94,-6],hipN:[-52,-122],knN:[-8,-34],anN:[-96,-20],toeN:[-112,-4],shN:[-24,-228],elN:[-6,-164],wrN:[56,-144],openF:true,shadow:-10},
+ win:{hip:[0,-210],neck:[2,-346],head:[10,-396],shF:[34,-320],elF:[92,-348],wrF:[96,-416],hipF:[16,-206],knF:[46,-114],anF:[62,-22],toeF:[104,-10],hipN:[-16,-206],knN:[-36,-112],anN:[-56,-22],toeN:[-18,-6],shN:[-34,-316],elN:[-76,-258],wrN:[-40,-218],hdF:[.1,-1],hdN:[1,.4]}};
+export const mixQ=(A,B,t)=>{const o={};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const a=A[k],b=B[k]??a;if(a===undefined){o[k]=b;continue}o[k]=Array.isArray(a)?(Array.isArray(a[0])?a:a.map((v,i)=>lerp(v,b[i],t))):typeof a==='number'?lerp(a,b,t):t<.5?a:b}return o};
+export function ik2(a,b,l1,l2,dir){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);const m=l1+l2-.5;if(d>m){dx*=m/d;dy*=m/d;d=m}const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x))*dir,ux=dx/d,uy=dy/d;return [[a[0]+ux*x+uy*h,a[1]+uy*x-ux*h],[a[0]+dx,a[1]+dy]]}

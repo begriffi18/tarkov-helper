@@ -1,7 +1,7 @@
 // How a scav dies when shot from the front. He faces +x and falls backward.
 // Works for any character drawn with drawBen(). Seconds count from the hit.
 import {rig, keyed} from './rig.js';
-import {mixQ} from './ben.js';
+import {mixQ} from './poses.js';
 import {clamp, ease} from '../lib/fx.js';
 
 export const DEATH = {impact: 0.06, sit: 0.86, still: 1.55};

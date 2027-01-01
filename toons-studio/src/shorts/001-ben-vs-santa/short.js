@@ -2,7 +2,7 @@
 import {g} from '../../lib/draw.js';
 import {WALK,pace,SANTA_RATE,benWalk,santaWalk,shooting,FIRES,war,victim,soldier,casing} from './cast.js';
 import {drawForest} from './forest.js';
-import {santaHat,beard,beardBlood,smallPack,bag,POSES,BENPAL,pal,mixQ,ik2} from '../../characters/ben.js';
+import {santaHat,beard,beardBlood,smallPack,bag,POSES,mixQ,ik2} from '../../characters/ben.js';
 import {clamp,lerp,sg,ease} from '../../lib/fx.js';
 import {ITEMS} from '../../lib/props.js';
 import {akm,gunPoint,AKM} from '../../lib/guns.js';
@@ -51,7 +51,7 @@ const HAT_OFF=.34,HAT_ON=.86,BEARD_OFF=1.34,BEARD_ON=1.7,PACK_OFF=1.72,SACK_OFF=
 const WOUNDS=[0,.09,.2].map((at,i)=>({at,shot:{from:[SX+.06+i*.05,[1.16,1.3,1.02][i],SZ-.1],dir:1,n:[54,40,46][i],seed:7+i*31,power:[1.1,.9,1][i]}}));
 // Blood on the ground around Santa, from the moment he is hit.
 const gore=since=>since<0?[]:[...WOUNDS.map(w=>bloodDrops(since-w.at,w.shot)),bloodPool(SX+.52,SZ-.12,Math.pow(sg(since,DEATH.sit,9),.55),.95)];
-export function draw(t){setNow(t);g.save();pal(BENPAL);const gear={hat:true,beard:true,bag:true},since=t-HIT,W3=war(t);let late=()=>{};
+export function draw(t){setNow(t);g.save();const gear={hat:true,beard:true,bag:true},since=t-HIT,W3=war(t);let late=()=>{};
  if(t<STROLL){ // drop from the sky, then loot
   const k=ease(sg(t,.25,3.4)),dist=Math.exp(lerp(Math.log(62),Math.log(4.6),k)),pitch=lerp(1.33,.13,ease(sg(t,.4,3.6)));
   setCam(lerp(0,LX+.45,k),lerp(0,1,k),lerp(14,LZ,k),dist,pitch,lerp(-.35,.12,k)+sg(t,3.4,STROLL)*.1);
@@ -91,7 +91,7 @@ export function draw(t){setNow(t);g.save();pal(BENPAL);const gear={hat:true,bear
   const sq=done?scavDeath(since,{from:alive}):alive;if(since>0&&since<.3){const j=jolt*9;sq.neck=[sq.neck[0]-j,sq.neck[1]];sq.head=[sq.head[0]-j*1.6,sq.head[1]+j*.3]}
   let q=shooting(kick,firing?Math.sin(u*13):0);const lower=ease(sg(since,.75,1.35));if(lower>0){const low=lowReadyGun(q);q=holdAkm(q,{p:[lerp(78,low.p[0],lower),lerp(-274,low.p[1],lower)],ang:lerp(-.04,.42,lower)})}
   scene([...W3,...gore(since),...present(),ground(BX,BZ,()=>soldier(q,{angry:since<.9,grit:since<.6},{},0)),ground(SX,SZ,()=>victim(sq,{...gear,dead:since>.9},since))]);
-  const m=scrOf(BX,BZ,...gunPoint(q.akm,AKM.muzzle));
+  const m=scrOf(BX,BZ,...gunPoint(q.held,AKM.muzzle));
   for(let k=0;k<n;k++){const age=u-MISS_AT[k];if(close)break;dust(MISS[k][0],MISS[k][1],(age-.1)/.7,1.15,k*7);
    casing(BX,BZ,age,1,k)}
   for(const w of WOUNDS)bloodSpray(since-w.at,w.shot);
