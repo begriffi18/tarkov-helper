@@ -195,7 +195,7 @@ function seasonDates(){const l=seasons(),i=l.findIndex(x=>x.id===season);return 
 let ALL=new Map(),done=saved("done",{});
 let MOD={};
 try{localStorage.removeItem("token")}catch(e){}
-async function readLogs(files,{from,to}){const ev=[];
+async function readLogs(files,{from,to}=seasonDates()){const ev=[];
  for(const file of files){const app=/application(_\d+)?\.log$/i.test(file.name),push=/notifications(_\d+)?\.log$/i.test(file.name);
   if(!app&&!push)continue;
   for(const c of (await file.text()).split(/^(?=\d{4}-\d\d-\d\d )/m)){const time=c.slice(0,23);
@@ -378,7 +378,7 @@ function drawActive(){const list=$("alist"),bar=$("places");list.textContent="";
   if(t.wiki){const a=el("a","Open wiki page");a.href=t.wiki;a.target="_blank";a.rel="noopener";d.append(a)}
   let loaded=false;d.ontoggle=()=>{if(d.open&&!loaded){loaded=true;showHow(how,t)}};list.append(d)}}
 async function apply(files){const m=x=>$("am").textContent=x;
- const reading=season,{state,modes,raided:maps}=await readLogs(files,seasonDates()),ids=Object.keys(state);
+ const reading=season,{state,modes,raided:maps}=await readLogs(files),ids=Object.keys(state);
  if(reading!==season)return m("You switched seasons while the logs were loading. Click Refresh again.");
  if(!modes)return m("No game logs found. Pick the Logs folder inside your Tarkov install.");
  for(const id of ids){delete act[id];delete done["t:"+id];if(state[id]===12)done["t:"+id]=1;if(state[id]===10)act[id]=1}
