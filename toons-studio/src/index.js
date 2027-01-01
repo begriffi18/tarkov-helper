@@ -4,7 +4,7 @@ import {setCtx} from './lib/draw.js';
 import {draw as benVsSanta, DUR as benVsSantaSeconds} from './shorts/001-ben-vs-santa/short.js';
 import {draw as motionTest, DUR as motionSeconds, poses} from './shorts/motion-test.js';
 import {draw as forestRun, DUR as forestRunSeconds, backPoses} from './shorts/forest-run-test.js';
-import {scavLooks, pmcLooks, lineup} from './shorts/outfit-sheet.js';
+import {scavLooks, pmcLooks, lineup, benHair} from './shorts/outfit-sheet.js';
 import {draw as scavDeathTest, DUR as scavDeathSeconds, deathSheet, scavSheet} from './shorts/scav-death-test.js';
 import {showcase, drawSheets, inHands, PAGES} from './shorts/gun-sheet.js';
 
@@ -34,6 +34,7 @@ const SHORTS = [{id: 'ben-vs-santa', component: cartoon(benVsSanta, 'ben-vs-sant
   {id: 'scav-death-test', component: cartoon(scavDeathTest), seconds: scavDeathSeconds},
   {id: 'scav-death-sheet', component: cartoon(deathSheet), seconds: 1},
   {id: 'outfit-lineup', component: cartoon(lineup), seconds: 1},
+  {id: 'ben-hair', component: cartoon(benHair), seconds: 1},
   {id: 'outfit-scavs', component: cartoon(scavLooks), seconds: 1},
   {id: 'outfit-pmcs', component: cartoon(pmcLooks), seconds: 1},
   {id: 'gun-showcase', component: cartoon(showcase), seconds: 1},

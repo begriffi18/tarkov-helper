@@ -5,7 +5,7 @@ import {C} from './cloth.js';
 
 function ben(f){
  // back hair
- shape(path(f.trim?[[-26,6],[-31,-22,-25,-36],[-15,-46,10,-45],[28,-43,30,-32],[-6,-20],[-20,10]]:[[-30,6],[-42,-24,-28,-40],[-18,-58,10,-54],[32,-52,36,-32],[-6,-20],[-20,10]]),C.HAIR);
+ shape(path(!f.fluffy?[[-26,6],[-31,-22,-25,-36],[-15,-46,10,-45],[28,-43,30,-32],[-6,-20],[-20,10]]:[[-30,6],[-42,-24,-28,-40],[-18,-58,10,-54],[32,-52,36,-32],[-6,-20],[-20,10]]),C.HAIR);
  const face=path([[-25,-22],[-28,-44,4,-44],[30,-44,31,-18],[32,-6],[33,4,32,14],[31,27,21,35],[14,41,4,39],[-10,35,-18,20],[-26,8]]);shape(face,C.SKIN);
  g.save();g.clip(face);g.fillStyle=C.SKIND;g.fill(path([[-34,-44],[-12,-30],[-14,0,-14,8],[-10,26,8,40],[-34,44]]));g.fillStyle='rgba(95,62,45,.16)';g.fill(path([[-16,14],[2,22,20,16],[34,18],[30,44],[-4,44]]));
  if(f.grim){g.fillStyle='rgba(58,38,32,.34)';g.fill(path([[-20,12],[-2,16,6,15],[18,10,34,15],[30,44],[-6,44]]));g.fillStyle='rgba(52,30,34,.3)';g.fill(path([[-6,-2],[4,7,12,-1],[4,2,-6,-2]]));g.fill(path([[15,-2],[22,6,30,-2],[22,2,15,-2]]));g.fillStyle='rgba(48,40,32,.3)';g.fill(path([[-14,2],[-4,4,-2,14],[-10,16,-14,2]]));g.fill(path([[2,-34],[14,-38,20,-30],[10,-26,2,-34]]))}
@@ -19,11 +19,11 @@ function ben(f){
  line([[17,-6],[22,4,27,10],[18,13]],2.4);
  if(f.shout){const m=path([[6,21],[18,17,28,20],[24,36,15,35],[7,32,6,21]]);shape(m,'#5b1d1b');fill(path([[9,21.5],[18,19,26,21],[23,25],[11,25]]),'#fff')}else if(wide)shape(path([[13,22],[21,19,22,27],[17,34,12,28]]),'#5b1d1b');else if(happy){const m=path([[7,21],[18,25,28,19],[22,33,7,21]]);shape(m,'#fff')}else if(f.grit){const m=path([[8,20],[18,16,28,19],[28,25],[18,27,9,27]]);shape(m,'#d8d2c2');line([[9,23.5],[18,21,28,22]],1.6);for(const x of [13,18,23])line([[x,19],[x,26]],1.2)}else if(f.grim)line([[9,27],[17,21,28,26]],3);else line([[10,25],[17,22,27,24]],2.8);
  if(f.covered)return; // a hat hides the rest
- if(f.trim){ // the same swept cut, lying flatter
+ if(!f.fluffy){ // swept hair, lying fairly flat
   const low=path([[-27,4],[-31,-18],[-34,-34,-21,-42],[-9,-50,8,-49],[20,-53,30,-46],[37,-42,34,-34],[37,-29,31,-26],[27,-33,20,-33],[8,-27,-2,-31],[-10,-22,-13,-12],[-16,4],[-22,-4]]);shape(low,C.HAIR);
   g.save();g.clip(low);fill(path([[-6,-46],[14,-52,31,-43],[17,-46,1,-40]]),C.HAIRL);g.restore();
   line([[-25,-27],[-14,-42,4,-42]],2.2,'#3f2616');line([[-16,-27],[-2,-38,18,-39.5]],2.2,'#3f2616');line([[11,-36],[21,-38,28,-34]],2.2,'#3f2616');return}
- // thick swept hair with a quiff
+ // the thicker hair with a quiff that Ben vs Santa was made with
  const top=path([[-27,4],[-36,-18],[-40,-40,-22,-50],[-14,-64,8,-62],[22,-70,36,-58],[48,-52,40,-38],[46,-32,36,-26],[30,-36,20,-34],[8,-26,-2,-32],[-10,-22,-13,-12],[-16,4],[-22,-4]]);shape(top,C.HAIR);
  g.save();g.clip(top);fill(path([[-10,-58],[14,-68,38,-54],[18,-58,0,-50]]),C.HAIRL);g.restore();
  line([[-28,-30],[-14,-52,8,-54]],2.2,'#3f2616');line([[-18,-30],[-2,-48,22,-50]],2.2,'#3f2616');line([[8,-42],[24,-46,36,-38]],2.2,'#3f2616');
@@ -134,8 +134,8 @@ function operator(f) {
 
 export const HEADS = {
   ben: {side: ben, back: benBack, beardAt: [8, 30, 0.8], hatAt: [0, -42]},
-  // Ben with flatter hair from the side
-  benTrim: {side: (f) => ben({...f, trim: true}), back: benBack, beardAt: [8, 30, 0.8], hatAt: [0, -42]},
+  // his thicker hair in Ben vs Santa
+  benFluffy: {side: (f) => ben({...f, fluffy: true}), back: benBack, beardAt: [8, 30, 0.8], hatAt: [0, -42]},
   gasmask: {side: gasmask, back: gasmaskBack, beardAt: [-2, 30, 0.9], hatAt: [0, -38]},
   scav: {side: scav, back: cropBack, beardAt: [8, 32, 0.8], hatAt: [0, -40]},
   balaclava: {side: balaclava, back: balaclavaBack, beardAt: [8, 32, 0.8], hatAt: [0, -42]},

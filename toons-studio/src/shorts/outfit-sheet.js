@@ -54,12 +54,12 @@ export function lineup() {
   g.restore();
 }
 
-// Ben's current hair on the left and the one that is flatter from the side on the right: close up, whole body and from behind.
+// Ben's hair in Ben vs Santa on the left and his hair since then on the right: close up, whole body and from behind.
 export function benHair() {
   g.save();
   back();
   line([[W / 2, 0], [W / 2, H]], 3, '#77756e');
-  ['ben', 'benTrim'].forEach((head, i) => {
+  ['benFluffy', 'ben'].forEach((head, i) => {
     const o = dress('ben', {head}), x = i * W / 2;
     g.save();
     g.beginPath();
