@@ -46,12 +46,13 @@ aside h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var
 .h{font-size:1.25rem;margin:0 0 4px}.h+p{margin-top:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(28rem,100%),1fr));gap:24px;align-items:start}.two section>.box{margin-top:0}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.legend span{background:var(--c);color:var(--t,#fff);padding:3px 12px;border-radius:4px;font-size:.85rem;font-weight:700}
-#themebox{font-size:.85rem;color:var(--mute)}#theme{font:inherit;color:var(--ink);background:var(--box);border:1px solid var(--mute);border-radius:4px;padding:4px}
+#themebox,#seasonbox{font-size:.85rem;color:var(--mute)}#theme,#season{font:inherit;color:var(--ink);background:var(--box);border:1px solid var(--mute);border-radius:4px;padding:4px}
 #pathbar{margin:0 0 16px}#pathbar code{display:block;user-select:all;font-size:1.1rem;padding:10px;margin:6px 0;border:1px dashed var(--mute);border-radius:4px;overflow-wrap:anywhere}#pathbar button{margin:0 0 14px}#pathbar button:last-child{margin:6px 0 0}
+#seasonbar{margin:0 0 16px}#seasonbar input{width:auto;font-size:1rem;padding:6px}#seasonbar button{margin:0}
 #levels>label:first-child{flex-basis:100%}#levels .tl{display:flex;flex-direction:column;align-items:center;gap:4px;width:6.5rem;text-align:center;font-size:.85rem}#levels .tl img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--mute)}
 #toons{max-width:80rem;margin:auto}#toons video{display:block;width:100%;max-height:78vh;aspect-ratio:16/9;background:#000;border-radius:6px}
 </style></head><body><main>
-<header><nav aria-label="Menu"><button id="t1" class="sel">Ammo</button><button id="t2">Items</button><button id="t3">Tasks</button><button id="t4">Recommendations</button><button id="t5">Toons</button></nav><div id="am" role="status"></div><label id="themebox">Theme <select id="theme"></select></label><button id="arefresh">⟳ Refresh from game logs</button></header>
+<header><nav aria-label="Menu"><button id="t1" class="sel">Ammo</button><button id="t2">Items</button><button id="t3">Tasks</button><button id="t4">Recommendations</button><button id="t5">Toons</button></nav><div id="am" role="status"></div><label id="seasonbox">Season <select id="season"></select></label><label id="themebox">Theme <select id="theme"></select></label><button id="arefresh">⟳ Refresh from game logs</button></header>
 <div id="ammo"><div class="legend"><span class="g">Top tier · pen 45+</span><span class="b">Average · 35–44</span><span class="y">Ben is using this · 25–34</span><span class="r">Sell · under 25</span></div><div class="two"><section><h2 class="h">Look up a round or a gun</h2><input id="q" placeholder="Type ammo: bp, m855, 545 ps" autocomplete="off" aria-label="Search ammo">
 <input id="gq" placeholder="Or type a gun: m4a1, ak74, mp133" autocomplete="off" aria-label="Search guns"><div id="gout"></div><div id="out"></div><p>Enter selects your text, so just type the next round. Pen values checked against tarkov.dev on 30 December 2026.</p></section><section><div class="box"><h2>Check a stash screenshot</h2><p>In game press Win+Shift+S, drag around your ammo, then press Ctrl+V here. Click a colored box for details.</p><input id="shotfile" type="file" accept="image/*" aria-label="Choose a screenshot"><div id="sstat" role="status"></div><canvas id="shot" hidden></canvas><div id="sinfo"></div></div></section></div></div>
 <div id="active" hidden><h2 class="h">Story</h2><p>Tour comes first. Click a step to see what to do and where. Refresh ticks the Tour steps your raids prove; tick anything else yourself.</p><div id="story"></div><h2 class="h side">Side quests</h2><p>Pick a map on the left, then click a task for what to do and pictures. Press Refresh after a raid.</p><div class="cols"><aside><h2>Location</h2><div id="places"></div></aside><div id="alist"></div></div><p>Your logs show which tasks are active, not how far along each objective is.</p></div>
@@ -180,11 +181,21 @@ async function load(m){
 function ingest(d,which){DB=d.db;ALL=d.all;TASKS=d.tasks;TREQ=d.treq;TFACE=d.tface;PLACES=d.places;GUNS=d.guns;GEAR=d.gear;matchAmmo(d.ammo);draw();findGun();drawRec();drawActive();N.length=0;for(const n in DB)N.push(n);status=which+" data loaded from tarkov.dev.";find();drawHide();note()}
 load("pvp-season").then(d=>ingest(d,"Seasonal")).catch(()=>load("regular").then(d=>ingest(d,"Regular (not seasonal)")))
 .catch(e=>{status="Couldn’t load item data ("+e.message+"). Wiki links still work.";note()});
-let ALL=new Map(),done={};try{done=JSON.parse(localStorage.getItem("done"))||{}}catch(e){}
+// Each season keeps its own progress. The first one uses the plain key names, so progress saved before seasons existed stays put.
+// Seasons never clear each other: a new one only reads and writes keys ending in its own id.
+const FIRST_SEASON={id:"",start:"2026-12-26"},PER_SEASON=["done","active","level","story","raided","ll"];
+function seasons(){let l=null;try{l=JSON.parse(localStorage.getItem("seasons"))}catch(e){}
+ return (Array.isArray(l)&&l.length?l:[FIRST_SEASON]).sort((a,b)=>a.start.localeCompare(b.start))}
+let season="";try{season=localStorage.getItem("season")||""}catch(e){}
+if(!seasons().some(x=>x.id===season))season=seasons()[0].id;
+const seasonKey=(k,id=season)=>id&&PER_SEASON.includes(k)?k+"@"+id:k;
+function saved(k,none){try{return JSON.parse(localStorage.getItem(seasonKey(k)))||none}catch(e){return none}}
+// A season runs until the next one starts, so its tasks and raids can't leak into another.
+function seasonDates(){const l=seasons(),i=l.findIndex(x=>x.id===season);return {from:l[i]?l[i].start:"9999",to:l[i+1]?l[i+1].start:"9999"}}
+let ALL=new Map(),done=saved("done",{});
 let MOD={};
 try{localStorage.removeItem("token")}catch(e){}
-const SEASON_START="2026-12-26";
-async function readLogs(files){const ev=[];
+async function readLogs(files,{from,to}=seasonDates()){const ev=[];
  for(const file of files){const app=/application(_\d+)?\.log$/i.test(file.name),push=/notifications(_\d+)?\.log$/i.test(file.name);
   if(!app&&!push)continue;
   for(const c of (await file.text()).split(/^(?=\d{4}-\d\d-\d\d )/m)){const time=c.slice(0,23);
@@ -194,12 +205,11 @@ async function readLogs(files){const ev=[];
    try{const x=JSON.parse(c.slice(c.indexOf("{"),c.lastIndexOf("}")+1)).message;
     if(x.type>=10&&x.type<=12)ev.push({time,type:x.type,id:x.templateId.split(" ")[0]})}catch(e){}}}
  ev.sort((a,b)=>a.time.localeCompare(b.time));
- let season=false,modes=0;const state={},raided=new Set();
- for(const e of ev){if(e.mode){season=/^(pvpseason|seasonal|szn)$/i.test(e.mode);modes++}else if(e.map){if(season&&e.time>=SEASON_START)raided.add(e.map.toLowerCase())}else if(season&&e.time>=SEASON_START)state[e.id]=e.type}
+ let seasonal=false,modes=0;const during=e=>seasonal&&e.time>=from&&e.time<to;const state={},raided=new Set();
+ for(const e of ev){if(e.mode){seasonal=/^(pvpseason|seasonal|szn)$/i.test(e.mode);modes++}else if(e.map){if(during(e))raided.add(e.map.toLowerCase())}else if(during(e))state[e.id]=e.type}
  return {state,modes,raided:[...raided]}}
-let TASKS={},act={},level=0;
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-try{act=JSON.parse(localStorage.getItem("active"))||{};level=+localStorage.getItem("level")||0}catch(e){}
+let TASKS={},act=saved("active",{}),level=+saved("level",0);
+function save(k,v){try{localStorage.setItem(seasonKey(k),JSON.stringify(v))}catch(e){}}
 const needs=id=>(TASKS[id]?TASKS[id].req:[]).filter(r=>r.status.length===1&&r.status[0]==="complete").map(r=>r.task);
 // A task you have active or finished means the ones it requires are finished.
 function infer(){const seen=new Set(),todo=[...Object.keys(act),...Object.keys(done).filter(k=>k.startsWith("t:")).map(k=>k.slice(2))];
@@ -248,7 +258,7 @@ async function showMaps(box,t){box.textContent="Looking for pictures on the wiki
 // Story chapters come from the wiki: tarkov.dev doesn't list them and the game logs don't name them, so you tick them off.
 const CHAPTERS=[["Tour","Main target"],["Falling Skies","Main story"],["The Ticket","Main story"],["Batya"],["Accidental Witness"],["Blue Fire"],["Boreas"],["The Labyrinth","","The Labyrinth (story chapter)"],["The Unheard"],["They Are Already Here"]];
 const MAPNAMES=["Ground Zero","Streets of Tarkov","Interchange","Customs","Factory","Woods","Shoreline","Reserve","Lighthouse","The Lab","The Labyrinth"];
-let ticks={},storyText={};try{ticks=JSON.parse(localStorage.getItem("story"))||{};storyText=JSON.parse(localStorage.getItem("storywiki"))||{}}catch(e){}
+let ticks=saved("story",{}),storyText={};try{storyText=JSON.parse(localStorage.getItem("storywiki"))||{}}catch(e){}
 const clean=s=>s.replace(/<ref[\s\S]*?(<\/ref>|\/>)/g,"").replace(/<[^>]*>/g,"").replace(/\[\[File:[^\]]*\]\]/gi,"").replace(/\{\{[^{}]*\}\}/g,"").replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,"$1").replace(/\[https?:\S+ ([^\]]*)\]/g,"$1").replace(/'{2,}/g,"").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
 const section=(t,name)=>{const a=t.search(new RegExp("^==\\s*"+name+"\\s*==[ \\t]*$","m"));if(a<0)return"";const rest=t.slice(a).replace(/^.*\n/,""),b=rest.search(/^==[^=]/m);return b<0?rest:rest.slice(0,b)};
 function parseChapter(t){const rows=[],seen={};
@@ -316,7 +326,7 @@ async function showStep(box,page,c,r){box.textContent="Loading this step from th
 const TOUR_PROOF={interchange:[/^Talk to Ragman/],bigmap:[/^Talk to Skier/],factory4_day:[/^Talk to Mechanic/],factory4_night:[/^Talk to Mechanic/],woods:[/^Talk to Skier/,1],
  shoreline:[/^Locate the entrance to the port Terminal/],rezervbase:[/^Ensure access to Reserve/,0,"Reserve"],lighthouse:[/^Ensure access to Reserve/,0,"Lighthouse"],
  tarkovstreets:[/^Ensure access to the Streets/,0,"the Streets"],laboratory:[/^Talk to Mechanic/]};
-let raided=[];try{raided=JSON.parse(localStorage.getItem("raided"))||[]}catch(e){}
+let raided=saved("raided",[]);
 function tickTour(){const c=storyText.Tour;if(!c)return 0;const got=ticks.Tour||(ticks.Tour={}),rows=c.rows.filter(r=>!r.head);let added=0;
  const tick=r=>{if(!got[r.key]){got[r.key]=1;added++}},group=i=>{if(i<0)return;tick(rows[i]);for(const r of rows.slice(i+1)){if(r.depth<=rows[i].depth)break;tick(r)}};
  for(const map of raided){const rule=TOUR_PROOF[map];if(!rule)continue;const [re,skip,own]=rule,hits=rows.map((r,i)=>re.test(r.text)?i:-1).filter(i=>i>=0),stop=hits[skip||0];
@@ -368,12 +378,13 @@ function drawActive(){const list=$("alist"),bar=$("places");list.textContent="";
   if(t.wiki){const a=el("a","Open wiki page");a.href=t.wiki;a.target="_blank";a.rel="noopener";d.append(a)}
   let loaded=false;d.ontoggle=()=>{if(d.open&&!loaded){loaded=true;showHow(how,t)}};list.append(d)}}
 async function apply(files){const m=x=>$("am").textContent=x;
- const {state,modes,raided:maps}=await readLogs(files),ids=Object.keys(state);
+ const reading=season,{state,modes,raided:maps}=await readLogs(files),ids=Object.keys(state);
+ if(reading!==season)return m("You switched seasons while the logs were loading. Click Refresh again.");
  if(!modes)return m("No game logs found. Pick the Logs folder inside your Tarkov install.");
  for(const id of ids){delete act[id];delete done["t:"+id];if(state[id]===12)done["t:"+id]=1;if(state[id]===10)act[id]=1}
  infer();save("active",act);drawActive();
  raided=[...new Set([...raided,...maps])];save("raided",raided);const ticked=tickTour();
- try{localStorage.setItem("done",JSON.stringify(done))}catch(e){}
+ save("done",done);
  find();draw();findGun();drawRec();m("Found "+ids.filter(i=>state[i]===12).length+" completed and "+ids.filter(i=>state[i]===10).length+" active seasonal tasks."+(ticked?" Ticked "+ticked+" Tour steps your raids prove.":"")+" Refreshed "+new Date().toLocaleTimeString()+".")}
 const picker=el("input","");picker.type="file";picker.webkitdirectory=true;picker.hidden=true;document.body.append(picker);
 const say=x=>$("am").textContent=x;
@@ -386,6 +397,33 @@ const LOG_PATH="C:\\Battlestate Games\\Escape from Tarkov\\Logs";
 const bar=el("div","","box"),pathText=el("code",LOG_PATH),copyBtn=el("button","Copy path","",()=>copyPath()),chooseBtn=el("button","Choose Logs folder","",()=>choose());
 bar.id="pathbar";bar.hidden=true;bar.append(el("div","1. Copy this path:"),pathText,copyBtn,el("div","2. Click Choose Logs folder, click the Folder box in that window, press Ctrl+V, then Enter."),chooseBtn);
 document.querySelector("header").after(bar);
+// Season menu: switch between seasons, add one, or correct a start date.
+const seasonName=x=>"from "+new Date(x.start+"T00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+const seasonBar=el("div","","box");seasonBar.id="seasonbar";seasonBar.hidden=true;bar.after(seasonBar);
+function drawSeasons(){const s=$("season");s.textContent="";
+ for(const [v,t] of [...seasons().map(x=>[x.id,seasonName(x)]),["+","Start a new season…"],["edit","Change this start date…"]]){const o=el("option",t);o.value=v;s.append(o)}
+ s.value=season}
+function setSeasons(list){try{localStorage.setItem("seasons",JSON.stringify(list));return true}catch(e){say("Your browser wouldn’t save that season ("+e.message+").");return false}}
+function useSeason(id){season=id;try{localStorage.setItem("season",id)}catch(e){}
+ done=saved("done",{});act=saved("active",{});level=+saved("level",0);ticks=saved("story",{});raided=saved("raided",[]);LL=saved("ll",{});
+ $("lvl").value=level||"";seasonBar.hidden=true;drawSeasons();for(const n in chapterBoxes)fillChapter(n);
+ drawActive();drawRec();draw();findGun();find();say("Showing the season "+seasonName(seasons().find(x=>x.id===id))+".")}
+function askSeason(isNew){const now=seasons().find(x=>x.id===season),date=el("input",""),err=el("p",""),set=el("div","","set");
+ date.type="date";date.required=true;date.min="2020-01-01";date.max="2099-12-31";date.value=isNew?new Date().toLocaleDateString("sv"):now.start;date.setAttribute("aria-label","Season start date");err.setAttribute("role","alert");
+ const ok=el("button",isNew?"Start new season":"Save date","",()=>{const list=seasons(),start=date.value;
+  if(!date.checkValidity())return err.textContent="Pick a full date first.";
+  if(list.some(x=>x.start===start&&(isNew||x.id!==season)))return err.textContent="You already have a season with that start date.";
+  const id=isNew?"s"+Date.now():season;if(isNew)list.push({id,start});else list.find(x=>x.id===id).start=start;
+  if(setSeasons(list))useSeason(id)});
+ set.append(date,ok);
+ // Only a season with nothing saved can be removed, so this can't lose progress.
+ if(!isNew&&season&&PER_SEASON.every(k=>!Object.keys(saved(k,{})).length&&!+saved(k,0)))set.append(el("button","Remove this empty season","",()=>{const list=seasons().filter(x=>x.id!==season);if(setSeasons(list))useSeason(list[list.length-1].id)}));
+ set.append(el("button","Cancel","",()=>{seasonBar.hidden=true}));
+ seasonBar.textContent="";seasonBar.append(el("h2",isNew?"Start a new season":"Change the start date"),
+  el("div",isNew?"Tasks, story ticks, raids and levels start empty. Your other seasons stay saved in the Season menu. Do this before your first Refresh of the new season.":"This corrects the date of the season you’re looking at and keeps its progress. For a new wipe, choose Start a new season instead."),set,err);
+ seasonBar.hidden=false;date.focus()}
+$("season").onchange=()=>{const v=$("season").value;if(v==="+"||v==="edit"){$("season").value=season;askSeason(v==="+")}else useSeason(v)};
+drawSeasons();
 async function copyPath(){try{await navigator.clipboard.writeText(LOG_PATH);copyBtn.textContent="Copied ✓"}
  catch(e){getSelection().selectAllChildren(pathText);copyBtn.textContent="Press Ctrl+C"}}
 const store=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open("tarkov-helper",1);o.onupgradeneeded=()=>o.result.createObjectStore("kv");o.onerror=()=>no(o.error);
@@ -545,7 +583,7 @@ $("gq").oninput=()=>{gun=null;q.value="";pick=null;hits=[];draw();findGun()};$("
 q.addEventListener("input",()=>{$("gq").value="";findGun()});
 
 // Where traders sell things, and loadouts built from those offers.
-let GEAR=[],LL={};try{LL=JSON.parse(localStorage.getItem("ll"))||{}}catch(e){}
+let GEAR=[],LL=saved("ll",{});
 const open_=o=>!o.lock||!!done["t:"+o.lock],mineLL=t=>LL[t]||estLL(t),canBuy=o=>open_(o)&&o.ll<=mineLL(o.trader),rub=n=>Math.round(n).toLocaleString()+" ₽";
 function offerText(o){return o.trader+" LL"+o.ll+(o.barter?" barter":" · "+rub(o.price))+(o.lock&&!done["t:"+o.lock]?" (after task "+(TASKS[o.lock]?TASKS[o.lock].name:"unlock")+")":"")}
 function shop(list,full){if(!DB)return "";if(!list.length)return "Not sold by traders";

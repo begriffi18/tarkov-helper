@@ -129,6 +129,61 @@ test("game logs: choosing a Logs folder reports what it found", async t => {
   await page.locator("#am").filter({ hasText: "Found 1 completed and 1 active" }).waitFor();
 });
 
+// ---- Seasons ----
+
+const stored = () => page.evaluate(() => ({ ...localStorage }));
+const progress = () => page.evaluate(() => ({ done, act, level, ticks, raided, LL }));
+const EMPTY = { done: {}, act: {}, level: 0, ticks: {}, raided: [], LL: {} };
+// Progress exactly as the app saved it before seasons existed.
+const OLD = { done: '{"t:taskA":1}', active: '{"taskB":1}', level: "14", story: '{"Tour":{"Talk to Prapor":1}}', raided: '["bigmap"]', ll: '{"Prapor":3}' };
+const seed = async () => {
+  await page.evaluate(o => { localStorage.clear(); Object.assign(localStorage, o); }, OLD);
+  await page.reload();
+};
+const pickDate = async (menu, date, button) => {
+  await page.selectOption("#season", menu);
+  await page.locator("#seasonbar input").fill(date);
+  await page.locator("#seasonbar").getByRole("button", { name: button }).click();
+};
+
+test("seasons: progress saved before seasons existed is kept, and a new season starts clean", async () => {
+  await seed();
+  const before = await progress();
+  assert.deepEqual(before, { done: { "t:taskA": 1 }, act: { taskB: 1 }, level: 14, ticks: { Tour: { "Talk to Prapor": 1 } }, raided: ["bigmap"], LL: { Prapor: 3 } });
+  await pickDate("+", "2027-06-01", "Start new season");
+  assert.deepEqual(await progress(), EMPTY);
+  await page.evaluate(() => { done["t:new"] = 1; save("done", done); });
+  await page.reload();
+  assert.deepEqual(await progress(), { ...EMPTY, done: { "t:new": 1 } });
+  const now = await stored();
+  for (const k in OLD) assert.equal(now[k], OLD[k]);
+  await page.selectOption("#season", "");
+  assert.deepEqual(await progress(), before);
+});
+
+test("seasons: each season only reads its own part of the logs", async () => {
+  const logs = [
+    ["application.log", mode("2026-12-20 09:00:00.000", "PvpSeason") + raid("2026-12-28 09:30:00.000", "bigmap") + raid("2027-06-02 09:30:00.000", "woods")],
+    ["notifications.log", quest("2026-12-28 10:00:00.000", DONE, "taskA") + quest("2027-06-02 10:00:00.000", START, "taskA")],
+  ];
+  await pickDate("+", "2027-06-01", "Start new season");
+  let got = await read(logs);
+  assert.deepEqual([got.state, got.raided], [{ taskA: START }, ["woods"]]);
+  await page.selectOption("#season", "");
+  got = await read(logs);
+  assert.deepEqual([got.state, got.raided], [{ taskA: DONE }, ["bigmap"]]);
+});
+
+test("seasons: a corrected start date is used and keeps progress", async () => {
+  await seed();
+  const before = await progress();
+  await pickDate("edit", "2026-12-30", "Save date");
+  assert.deepEqual(await progress(), before);
+  const got = await read([["application.log", mode("2026-12-28 09:00:00.000", "PvpSeason") +
+    raid("2026-12-28 09:30:00.000", "bigmap") + raid("2026-12-30 09:30:00.000", "woods")]]);
+  assert.deepEqual(got.raided, ["woods"]);
+});
+
 // ---- Hideout upgrades ----
 
 test("hideout: built upgrades stop counting towards KEEP, and survive a reload", async () => {
@@ -150,4 +205,16 @@ test("hideout: built upgrades stop counting towards KEEP, and survive a reload",
   await page.getByLabel("Lavatory 1").uncheck(); // also unticks the levels above
   assert.match(await advice(), /KEEP/);
   assert.match(await built(), /^0 of 3/);
+});
+
+test("seasons: built hideout upgrades belong to one season, on screen too", async () => {
+  const built = () => page.locator("#hcount").innerText();
+  await page.evaluate(() => { ALL = new Map([["h:lav:1", "Hideout: Lavatory 1"], ["h:lav:2", "Hideout: Lavatory 2"]]); drawHide(); tab("t2"); });
+  await page.evaluate(() => setBuilt("h:lav:2", true));
+  assert.match(await built(), /^2 of 2/);
+  await pickDate("+", "2027-06-01", "Start new season");
+  assert.match(await built(), /^0 of 2/);
+  await page.evaluate(() => setBuilt("h:lav:1", true));
+  await page.selectOption("#season", "");
+  assert.match(await built(), /^2 of 2/);
 });
