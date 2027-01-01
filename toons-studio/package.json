@@ -2,9 +2,11 @@
   "name": "tarkov-toons",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "studio": "remotion studio src/index.js",
-    "render": "remotion render src/index.js ben-vs-santa out/ben-vs-santa.mp4"
+    "sound": "node scripts/make-sound.mjs",
+    "studio": "npm run sound && remotion studio src/index.js",
+    "render": "npm run sound && remotion render src/index.js ben-vs-santa out/ben-vs-santa.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.553",

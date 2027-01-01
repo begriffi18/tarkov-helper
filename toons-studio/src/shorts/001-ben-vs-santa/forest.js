@@ -349,3 +349,11 @@ export function drawForest(t, W3, len) {
   if (t < OUT) return theAxeMan(t - RUSH, W3);
   return gone(t - OUT, W3, len - OUT);
 }
+
+// Times the sound needs. Each list counts from the start of its own scene; AT counts from the village exit.
+export const SOUND = {
+  AT: {path: 0, trees: TREES_AT, cover: COVER, duel: DUEL, rush: RUSH, out: OUT},
+  pathTrack, stumble, S1_HIT, S1_SHOTS, PATH_SHOTS, S1_HITS: S1_HITS.map((r) => r.at),
+  NEAR, SLIDE_AT, GRAZE, CHIPS, RELOAD, COVER_SHOTS, M_SHOTS, M_HITS: M_HITS.map((r) => r.at),
+  R_SHOTS, C_HITS: C_HITS.map((r) => r.at), STRUCK, PULLS, REACH, LAST, COVERED,
+};

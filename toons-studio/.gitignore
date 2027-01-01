@@ -3,3 +3,4 @@ out/
 references/
 .agents/
 .claude/
+public/*.wav
