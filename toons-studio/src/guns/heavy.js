@@ -35,7 +35,7 @@ const rpd = (name, item, side) => mg({name, item, support: [64, 7], muzzle: [176
   if (side && left) slab(-20, -6, 10, 3, C.DARK); flip(40, -16, 8); mark([[-20, 2], [44, 2]], 1.5, C.EDGE); pin(-18, 5);
 }});
 // One hand-held flare tube. The colour band says which flare it is.
-const flare = (name, item, cap, fw) => gun({name, type: 'signal flare', item, hands: 1, grip: [0, 0], support: [-14, 0], muzzle: [30, 0], paint: () => {
+const flare = (name, item, cap, fw) => gun({name, type: 'signal flare', item, grip: [-20, 0], support: [-26, 2], muzzle: [30, 0], paint: () => {
   tube(-26, 26, 0, 4.6, '#a9aca5'); tube(-26, -18, 0, 5.2, C.GREY); tube(20, 30, 0, 5.2, cap); tube(4, 9, 0, 4.6, cap); if (fw) { tube(11, 14, 0, 4.6, '#3d72b0'); tube(-2, 1, 0, 4.6, '#4f9a45'); }
   line([[-26, 0], [-32, 2, -33, 8]], 1.6); mark([[-14, -1], [0, -1]], 1.2);
 }});

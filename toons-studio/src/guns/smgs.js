@@ -63,7 +63,7 @@ const vector = (name, item, w) => smg({name, item, grip: [-4, 16], support: [42,
   part([[6, 5], [14, 5], [16, 18], [30, 24], [36, 20], [46, 7], [46, -8], [-20, -8], [-20, 2]], C.BLACK); slab(7, 2, 15, 12, '#1c1a1a', 3, {w: 2, flat: true}); trigger(10, 2);
   part([[-22, -18], [44, -18], [48, -12], [48, -4], [-22, -4]], C.METAL); rail(-20, 44, -18); mark([[18, -10], [34, -10]], 4, C.DARK); mark([[20, 2], [30, 16]], 1.6, C.EDGE); flip(-14, -20); flip(38, -20);
 }});
-const uziPro = (name, item, stocked) => smg({name, item, support: [30, 8], muzzle: [46, -8], ...(stocked ? {butt: [-62, 6]} : {hands: 1}), at: [-4, 32], loose: () => mag(-6, 6, 11, 46, 0, C.METAL, 'plain'), paint: () => {
+const uziPro = (name, item, stocked) => smg({name, item, support: [30, 8], muzzle: [46, -8], ...(stocked ? {butt: [-62, 6]} : {}), at: [-4, 32], loose: () => mag(-6, 6, 11, 46, 0, C.METAL, 'plain'), paint: () => {
   tube(38, 46, -8, 3); if (stocked) { wire([[-22, -6], [-62, -4], [-62, 20]], 3, C.BLACK); wire([[-22, 1], [-56, 3]], 2.6, C.BLACK); }
   part([[-22, -3], [42, -3], [42, 6], [30, 9], [20, 6], [17, 24], [7, 26], [6, 30], [-9, 30], [-10, 4], [-22, 3]], C.BLACK); slab(8, 4, 17, 20, '#1c1a1a', 3, {w: 1, flat: true}); trigger(11, 3);
   box(-22, -15, 40, -3, C.METAL); rail(-18, 38, -15); mark([[4, -9], [16, -9]], 3.6, C.DARK);

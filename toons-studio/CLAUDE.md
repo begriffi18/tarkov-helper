@@ -81,3 +81,8 @@ someone else's artwork, so git ignores them here. Never commit voice recordings 
   retimes its sound. Steps come from the walk and run cycles, not from a particular character.
 - "npm run sound" mixes it to public/ben-vs-santa.wav. Start Studio and Render Video do this first.
 - Effects only for now. Voice lines come next, as their own Audio track in src/index.js over the effects.
+- src/guns/ holds every gun on tarkov.dev (175 on 1 January 2027), drawn from scratch with shared parts in kit.js.
+  Give one to a character by id or short name: holdGun(q, {id: 'mp5', p, ang}) or lowReadyGun(q, 1, 'pkm').
+  The names are the keys in ak.js, ar.js, rifles.js, snipers.js, shotguns.js, smgs.js, pistols.js and heavy.js.
+  Preview: "gun-sheets" (all), "gun-showcase" and "gun-in-hands". The AKM itself is still in src/lib/guns.js.
+  Never copy the game's icons or skins. Special finishes are our own patterns.

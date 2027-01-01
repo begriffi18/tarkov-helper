@@ -32,7 +32,7 @@ export const SHOTGUNS = {
   m3: tubeFed({name: 'M3 Super 90', item: 'benelli-m3-super-90-12ga-dual-mode-shotgun', end: 142, tube: 124, pistol: true, fore: [50, 100], recv: C.BLACK}),
   'ks-23m': tubeFed({name: 'KS-23M', item: 'toz-ks-23m-23x75mm-pump-action-shotgun', end: 132, tube: 108, fore: [58, 104], pistol: true, stock: 'wireSide', metal: '#4a4d4c'}),
   'mp-43': twin({name: 'MP-43-1C', item: 'mp-43-1c-12ga-double-barrel-shotgun', end: 176, butt: [-98, 14]}),
-  'mp-43-sawn': twin({name: 'MP-43 sawed-off', item: 'mp-43-12ga-sawed-off-double-barrel-shotgun', end: 86, sawn: true, hands: 1}),
+  'mp-43-sawn': twin({name: 'MP-43 sawed-off', item: 'mp-43-12ga-sawed-off-double-barrel-shotgun', end: 86, sawn: true}),
   'aa-12-gen1': aa12('AA-12 Gen 1', 'mps-auto-assault-12-gen-1-12ga-automatic-shotgun', {high: true}),
   'aa-12-gen2': aa12('AA-12 Gen 2', 'mps-auto-assault-12-gen-2-12ga-automatic-shotgun', {drum: true}),
   'toz-106': sg({name: 'TOZ-106', item: 'toz-106-20ga-bolt-action-shotgun', grip: [-3, 20], support: [52, 4], muzzle: [88, -8], butt: [-82, 10], at: [27, 20], loose: () => mag(18, 4, 18, 26, 0, C.METAL, 'plain'), paint: ({left}) => {

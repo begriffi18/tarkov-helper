@@ -1,7 +1,7 @@
 // Every gun a character can hold, by id. A held gun is {id, p, ang, sx, left, noMag}, and without an id it is an AKM.
 // An id is the gun's name on tarkov.dev. The short names work too, for example 'mp5' or 'ak-74m'.
 // Points are in the gun's own space (see kit.js): grip and support are where the two hands go, muzzle is where the
-// flash starts and butt goes to the shoulder. Guns without a butt are held out in front.
+// flash starts and butt goes to the shoulder. Guns without a butt are held out in front, with both hands on the grip.
 // mag(p, ang) draws a loose magazine centred on p. Guns without one (revolvers, pump shotguns) have no mag.
 import {akm, akmMag, AKM} from '../lib/guns.js';
 import {CALIBERS} from './calibers.js';

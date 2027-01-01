@@ -6,7 +6,7 @@ const thin = {w: 3.6}, Y = -8;
 // slide: x from and to, and its height. frame and slideCol are colours. style: round (Tokarev, 1911), square, open (Beretta), eagle.
 function pistol(o) {
   const [x0, x1, h = 10] = o.slide, top = -13, col = o.slideCol ?? C.BLACK, frame = o.frame ?? C.BLACK, gripCol = o.gripCol ?? frame, rake = o.rake ?? 5, gl = o.gripLen ?? 27, end = o.can ? x1 + o.can : o.barrel ?? x1;
-  return gun({name: o.name, type: 'pistol', item: o.item, hands: 1, grip: [-3, 12], support: [1, 16], muzzle: [end, Y], at: [-rake, 16],
+  return gun({name: o.name, type: 'pistol', item: o.item, grip: [-6, 13], support: [-5, 15], muzzle: [end, Y], at: [-rake, 16],
     loose: () => part([[-6, 4], [5, 4], [5 - rake, gl + 2], [-7 - rake, gl + 1]], C.METAL, thin),
     paint: ({left, noMag}) => {
       if (o.barrel) tube(x1 - 3, o.barrel, Y, 2.2, o.barrelCol ?? C.STEEL);
@@ -36,7 +36,7 @@ const eagle = (name, item, o) => pistol({name, item: `magnum-research-desert-eag
 
 function revolver(o) {
   const r = o.r ?? 9, cy = o.cy ?? -8, by = o.by ?? cy - 5, col = o.col ?? C.STEEL, x = o.cx ?? 14;
-  return gun({name: o.name, type: o.type ?? 'revolver', item: o.item, hands: 1, grip: [-4, 13], support: [1, 17], muzzle: [o.barrel, by], paint: () => {
+  return gun({name: o.name, type: o.type ?? 'revolver', item: o.item, grip: [-7, 14], support: [-6, 16], muzzle: [o.barrel, by], paint: () => {
     part([[-10, -4], [5, 0], [4, 10, -2, o.gl ?? 28], [-17, (o.gl ?? 28) - 3], [-13, 10, -13, 2]], o.gripCol ?? C.BLACK, thin);
     line([[5, 2], [6, 12, 13, 12], [20, 11, 19, 2]], 2.2); trigger(11, 2);
     part([[x + r - 2, by - 5], [o.barrel, by - 5], [o.barrel, by + (o.lug ?? 8)], [x + r - 2, cy + 7]], col, thin);
@@ -79,7 +79,7 @@ export const PISTOLS = {
   'rsh-12': revolver({name: 'RSh-12', item: 'rsh-12-127x55-revolver', r: 12, cx: 18, cy: -8, by: -1, lug: 7, barrel: 72, col: C.METAL, drumCol: '#4b4e4e', gl: 32}),
   'rhino-50ds': revolver({name: 'Chiappa Rhino 50DS', item: 'chiappa-rhino-50ds-357-revolver', by: -5, barrel: 54, lug: 7, drumCol: '#4b4e4e', col: C.BLACK, gripCol: C.WOOD}),
   'rhino-200ds': revolver({name: 'Chiappa Rhino 200DS', item: 'chiappa-rhino-200ds-9x19-revolver', by: -5, barrel: 36, lug: 7, drumCol: C.STEEL, col: C.STEEL, gripCol: C.BLACK, gl: 25}),
-  'sp-81': gun({name: 'SP-81 signal pistol', type: 'signal pistol', item: 'zid-sp-81-26x75-signal-pistol', hands: 1, grip: [-4, 13], support: [1, 17], muzzle: [36, -9], paint: () => {
+  'sp-81': gun({name: 'SP-81 signal pistol', type: 'signal pistol', item: 'zid-sp-81-26x75-signal-pistol', grip: [-7, 14], support: [-6, 16], muzzle: [36, -9], paint: () => {
     part([[-10, -4], [5, 0], [3, 10, -3, 27], [-16, 24], [-12, 10, -12, 2]], C.BLACK, thin);
     line([[5, 2], [6, 11, 12, 11], [18, 10, 17, 1]], 2.2); trigger(10, 1);
     part([[-11, -6], [-7, -14], [8, -15], [8, 1], [-8, 3]], C.METAL, thin);
@@ -87,7 +87,7 @@ export const PISTOLS = {
     part([[-9, -10], [-14, -15], [-10, -17], [-5, -12]], C.DARK, {w: 2.6, flat: true}); pin(6, 0, 1.6);
   }}),
   // A plastic disc shooter of our own design.
-  'toy-gun': gun({name: 'Toy disc gun', type: 'toy gun', item: '20x1mm-toy-gun', hands: 1, grip: [-3, 12], support: [1, 16], muzzle: [36, -8], paint: () => {
+  'toy-gun': gun({name: 'Toy disc gun', type: 'toy gun', item: '20x1mm-toy-gun', grip: [-6, 13], support: [-5, 15], muzzle: [36, -8], paint: () => {
     part([[-9, -2], [6, -2], [3, 24], [-12, 23]], '#d9a62e', thin);
     line([[6, 2], [7, 11, 12, 11], [18, 11, 17, 1]], 2.2); trigger(10, 1);
     part([[-13, -14], [22, -16], [36, -12], [36, -4], [18, 2], [-12, 2]], '#2f7d86', thin);
