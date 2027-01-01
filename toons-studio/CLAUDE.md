@@ -48,19 +48,32 @@ someone else's artwork, so git ignores them here. Never commit voice recordings 
 - Ben approved the walk and run. "Ben vs Santa" now uses them.
 - Match travel to the feet: speed = cyclesPerSecond * stride * UNIT, or the feet skate.
 - "ben-forest-run-test" tests depth: turn() in skeleton.js angles a pose toward or away from the camera.
-  Side-on Ben works within about 45 degrees. From behind, use drawBenBack() in ben-back.js. No front view yet.
+  Side-on Ben works within about 45 degrees. From behind, use drawCharacterBack(). No front view yet.
 - src/characters/rig.js makes one-off actions from keyframes (looting, giving, dying) and puts hands on the AKM.
 - src/characters/scav-death.js is the shared scav death. Preview: "scav-death-test" and "scav-death-sheet".
   flat: 0 slumps against his pack, 1 lies on the ground.
 - pickUp() in rig.js takes a gun from where it lies (or lays it down, run backwards).
 - src/sets/props3d.js holds props with real depth (crate, present). src/lib/guns.js holds guns.
 - src/characters/scav-death.js also has scavPitch (falls on his face), scavCrawl and scavSlide (down a tree).
-- src/characters/scavs.js holds the ordinary scavs: worker (beanie), masked (balaclava), butcher (fur hat, axe).
-  Preview: "scav-sheet".
+- src/characters/scavs.js holds the axe and bullet wounds. Preview of the scavs dying: "scav-sheet".
 - src/lib/war.js holds blood, smoke, fire, gunfire and the colour grade. Wrap characters in actor() so blood
   stays inside their outline.
 - src/sets/forest.js holds the path, the forest clearing, trunks and the fallen log.
 - Ben vs Santa is split: short.js (village), forest.js (second half), cast.js (shared).
+
+## Outfits
+- Moves and looks are separate. A move is a pose (skeleton.js, rig.js, scav-death.js) and any look can be drawn on it.
+- src/outfits/index.js lists the looks: ben, santa, scavs (worker, masked, butcher, drifter) and PMCs (usec, bear).
+  drawCharacter(look, pose) is the side view, drawCharacterBack(look, backPose(...)) is from behind.
+- A look is five pieces plus colours: head, headwear, top, rig, pack. Each has its own file there, and each piece
+  has a side and a back drawing. dress('usec', {head: 'ben'}) swaps single pieces or colours.
+- New piece: add it to its file with both views. New look: add one entry to OUTFITS. Nothing else needs to change.
+- characters/body.js and back.js draw the shared body. ben.js, ben-back.js, santa.js and scavs.js are short names for
+  Ben vs Santa.
+- Any look can hold any gun in src/guns: holdGun(pose, aimGun(pose, id)) or lowReadyGun(pose, 1, id), and
+  backPose(pose, u, {id}) from behind.
+- Preview: "outfit-lineup", "outfit-scavs", "outfit-pmcs".
+- Changing a shared piece changes Ben vs Santa. Compare still frames before and after.
 
 ## Sound
 - No sound files: src/lib/sfx.js makes every effect in code (shots, hits, steps, cloth, gun handling, wind, fire).

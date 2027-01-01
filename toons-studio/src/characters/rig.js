@@ -1,9 +1,10 @@
 // Poses from a few simple numbers, and smooth movement between them.
 // Used for one-off actions such as looting and dying. Walking and running live in skeleton.js.
-import {ik2} from './ben.js';
+import {ik2} from './poses.js';
 import {clamp} from '../lib/fx.js';
 import {AKM, gunPoint} from '../lib/guns.js';
-import {add, norm} from '../lib/draw.js';
+import {gunSpec} from '../guns/index.js';
+import {add, sub, norm} from '../lib/draw.js';
 
 const turnBy = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 
@@ -46,11 +47,25 @@ export function keyed(keys, t) {
   return out;
 }
 
-// Put both hands on an AKM.
-export function holdAkm(q, gun, hdN = [0.9, 0.35], hdF = [0.95, 0.15]) {
-  const hold = (point, dir) => add(gunPoint(gun, point), norm(dir), -14);
-  const [elN, wrN] = ik2(q.shN, hold(AKM.grip, hdN), 66, 60, -1), [elF, wrF] = ik2(q.shF, hold(AKM.handguard, hdF), 66, 60, -1);
-  return {...q, akm: gun, elN, elF, wrN, wrF, hdN, hdF, openN: false, openF: false};
+// Put his hands on a gun from src/guns. gun is {id, p, ang, sx}, and without an id it is an AKM.
+// The supporting hand slides back toward the grip when the gun is too long to reach.
+const REACH = 66 + 60 - 0.5;
+export function holdGun(q, gun, hdN = [0.9, 0.35], hdF = [0.95, 0.15]) {
+  const spec = gunSpec(gun), hold = (point, dir) => add(gunPoint(gun, point), norm(dir), -14);
+  const held = {...q, held: gun, hdN, openN: false};
+  [held.elN, held.wrN] = ik2(q.shN, hold(spec.grip, hdN), 66, 60, -1);
+  if (spec.hands === 1 || !spec.support) return held;
+  const far = (k) => hold([0, 1].map((i) => spec.support[i] + (spec.grip[i] - spec.support[i]) * k), hdF);
+  let k = 0;
+  if (gun.id) while (k < 0.9 && Math.hypot(...sub(far(k), q.shF)) > REACH) k += 0.05;
+  [held.elF, held.wrF] = ik2(q.shF, far(k), 66, 60, -1);
+  return {...held, hdF, openF: false};
+}
+export const holdAkm = holdGun;
+// Where a gun sits when he aims along it: butt in the shoulder, or held out in front if it has none (pistols).
+export function aimGun(q, id, {kick = 0, tilt = 0} = {}) {
+  const spec = gunSpec({id}), x = spec.butt ? clamp(-22 - spec.butt[0], 34, 76) : 98;
+  return {id, p: [q.neck[0] + x - kick * 16, q.neck[1] + 30], ang: tilt - 0.04 - kick * 0.2};
 }
 // Pick a gun up from where it lies. up: 0 has one hand on the handguard, 1 is a normal two-handed hold.
 // reach (0 to 1) brings his hand to it first.
@@ -59,7 +74,10 @@ export function pickUp(q, from, to, up, reach = 1) {
   const gun = {p: mixP(from.p, to.p, up), ang: from.ang + (to.ang - from.ang) * up}, late = clamp((up - 0.3) / 0.5);
   const near = add(gunPoint(gun, mixP([60, 6], AKM.grip, up)), norm([0.9, 0.35]), -14), far = add(gunPoint(gun, AKM.handguard), norm([0.95, 0.15]), -14);
   const [elN, wrN] = ik2(q.shN, mixP(q.wrN, near, reach), 66, 60, -1), [elF, wrF] = ik2(q.shF, mixP(q.wrF, far, late), 66, 60, -1);
-  return {...q, elN, elF, wrN, wrF, hdN: reach > 0.5 ? [0.9, 0.35] : undefined, hdF: late > 0.5 ? [0.95, 0.15] : undefined, openN: reach < 0.95, openF: late < 0.95, ...(up > 0 ? {akm: gun} : {})};
+  return {...q, elN, elF, wrN, wrF, hdN: reach > 0.5 ? [0.9, 0.35] : undefined, hdF: late > 0.5 ? [0.95, 0.15] : undefined, openN: reach < 0.95, openF: late < 0.95, ...(up > 0 ? {held: gun} : {})};
 }
-// Walking with the muzzle low. c is how foreshortened he is.
-export const lowReadyGun = (q, c = 1) => ({p: [q.neck[0] + 38 * c, q.neck[1] + 92], ang: 0.42, sx: c});
+// Walking with the muzzle low. c is how foreshortened he is, id is the gun.
+export function lowReadyGun(q, c = 1, id) {
+  const x = gunSpec({id}).butt ? 38 : 58;
+  return {...(id && {id}), p: [q.neck[0] + x * c, q.neck[1] + 92], ang: 0.42, sx: c};
+}
