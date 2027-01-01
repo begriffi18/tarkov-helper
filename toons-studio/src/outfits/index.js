@@ -35,7 +35,7 @@ export const OUTFITS = {
     colors: {CLOTH: '#77746c', VEST: '#77746c', VESTD: '#55534d', PANTS: '#46587a', PANTSD: '#33415b', PANTSH: '#33415b', PANTSF: '#27324a', KNEE: '#3c4c6a', KNEED: '#2b374d', GLOVE: '#5a4a3a', GLOVED: '#43372b', CUFF: '#4a3d30', CUFFD: '#362d24', HAT: '#6b2f2a', HATD: '#4b201d', HAIR: '#4a3526'}},
   // PMCs: USEC is the western contractor, BEAR the Russian one
   usec: {head: 'operator', headwear: 'highcut', top: 'combat', rig: 'carrier', pack: 'small',
-    colors: {CLOTH: MULTI, VEST: MULTI, VESTD: '#6e6347', PANTS: MULTI, PANTSD: MULTI_FAR, PANTSH: '#6e6347', PANTSF: '#4b4431', KNEE: '#4f4a3a', KNEED: '#3b372b', BOOT: '#6b563c', GLOVE: '#54503f', GLOVED: '#3e3b2f', CUFF: '#3b382d', CUFFD: '#2b2921', NECK: '#8a7b5b',
+    colors: {CLOTH: MULTI, VEST: MULTI, VESTD: '#6e6347', PANTS: MULTI, PANTSD: MULTI_FAR, PANTSH: '#6e6347', PANTSF: '#4b4431', KNEE: '#4f4a3a', KNEED: '#3b372b', BOOT: '#6b563c', BOOTD: '#4e3f2c', GLOVE: '#54503f', GLOVED: '#3e3b2f', CUFF: '#3b382d', CUFFD: '#2b2921', NECK: '#8a7b5b',
       RIG: '#9a8459', RIGD: '#75633f', PACK: '#93805a', PACKD: '#6d5d3e', PACKL: '#a28e66', HAT: '#a08c63', HATD: '#786845', SET: '#4f5142', FACE: '#e0b18c', FACED: '#bd8a69'}},
   bear: {head: 'balaclava', headwear: 'covered', top: 'combat', rig: 'carrier', pack: 'small',
     colors: {CLOTH: GREEN, VEST: GREEN, VESTD: '#36422b', PANTS: GREEN, PANTSD: GREEN_FAR, PANTSH: '#36422b', PANTSF: '#262f1f', KNEE: '#2f382a', KNEED: '#222920', GLOVE: '#2e302c', GLOVED: '#20221f', CUFF: '#232521', CUFFD: '#191a17', NECK: '#23261f',

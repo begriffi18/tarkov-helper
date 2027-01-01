@@ -47,9 +47,9 @@ export function lineup() {
   g.save();
   back();
   const all = Object.keys(OUTFITS);
-  all.forEach((name, i) => at(85 + i * 158, 330, 0.68, () => drawCharacter(name, ready())));
+  all.forEach((name, i) => at(75 + i * 154, 330, 0.64, () => drawCharacter(name, ready())));
   [dress('usec', {head: 'ben'}), dress('bear', {head: 'ben', headwear: null}), dress('ben', {rig: 'carrier'}), dress('worker', {head: 'balaclava', headwear: 'covered'}),
     dress('masked', {headwear: 'cap'}), dress('drifter', {rig: 'pouches', pack: 'small'}), dress('bear', {headwear: 'highcut'}), dress('usec', {colors: {RIG: '#3b3d3f', RIGD: '#2a2b2d', HAT: '#3b3d3f', HATD: '#2a2b2d'}})]
-    .forEach((o, i) => at(85 + i * 158, 690, 0.68, () => drawCharacter(o, ready())));
+    .forEach((o, i) => at(75 + i * 154, 690, 0.64, () => drawCharacter(o, ready())));
   g.restore();
 }

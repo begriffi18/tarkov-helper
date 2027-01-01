@@ -6,7 +6,7 @@ export const BEN = {
   FACE: '#dcae8c', FACED: '#b98767', BEARD: 'rgba(52,38,30,.42)', BEARDC: '#7a5236', BEARDL: '#563722', // everyone else's face
   VEST: '#33343a', VESTD: '#222327', VESTL: '#4b4d55', CLOTH: () => plaid(), // the top, and the sleeves or shirt
   PANTS: '#3d434b', PANTSD: '#2b3037', PANTSH: '#2b3037', PANTSF: '#20242a', KNEE: '#2a2d32', KNEED: '#1f2226',
-  BOOT: '#2a2624', GLOVE: '#d8d4c6', GLOVED: '#b0ab9b', CUFF: '#bdb8a8', CUFFD: '#8f8a7c', NECK: '#17191d',
+  BOOT: '#2a2624', BOOTD: '#1e1b1a', GLOVE: '#d8d4c6', GLOVED: '#b0ab9b', CUFF: '#bdb8a8', CUFFD: '#8f8a7c', NECK: '#17191d',
   RIG: '#5d6143', RIGD: '#474a33', PACK: '#6f6444', PACKD: '#544b33', PACKL: '#7b7050',
   HAT: '#3e4538', HATD: '#2c3228', HATL: '#4d5545', MASK: '#303236', MASKD: '#1f2023', MASKL: '#4a4d52', SET: '#5b5d4c',
 };

@@ -15,7 +15,7 @@ export function leg(hip,knee,ankle,toe,far,cleanKnee){const c=far?C.PANTSD:C.PAN
  const cd=cleanKnee?t:d,cn=cleanKnee?m:n;line([add(add(knee,cn,-14),cd,-20),add(knee,cd,-12)],2);line([add(add(ankle,d,-20),n,10),add(add(ankle,d,-13),n,-6)],2);
  // boot
  const f=norm(sub(toe,ankle)),u=norm(sub(knee,ankle));const boot=path([add(add(ankle,u,20),f,-15),add(add(ankle,u,20),f,13),[...add(add(ankle,f,18),u,6),...add(toe,u,9)],[...add(add(toe,f,12),u,2),...add(toe,u,-10)],add(add(ankle,f,-13),u,-14),[...add(add(ankle,f,-22),u,-6),...add(add(ankle,u,20),f,-15)]]);
- union([[boot,far?'#1e1b1a':C.BOOT,'#161413']]);line([add(add(ankle,f,-14),u,-10),add(add(toe,f,6),u,-6)],3,'#4a4440');for(let i=0;i<3;i++)line([add(add(ankle,f,2+i*7),u,13-i*4),add(add(ankle,f,12+i*7),u,9-i*4)],2,'#77706a')}
+ union([[boot,far?C.BOOTD:C.BOOT,'#161413']]);line([add(add(ankle,f,-14),u,-10),add(add(toe,f,6),u,-6)],3,'#4a4440');for(let i=0;i<3;i++)line([add(add(ankle,f,2+i*7),u,13-i*4),add(add(ankle,f,12+i*7),u,9-i*4)],2,'#77706a')}
 
 
 export function glove(w,dir,far,open){const d=norm(dir),n=perp(d),k=open?.82:1,P=(x,y)=>add(add(w,d,x*k),n,y*k),c=far?C.GLOVED:C.GLOVE;
