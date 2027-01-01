@@ -1,0 +1,130 @@
+// Checks for index.html, run in a real browser against the file exactly as it ships.
+const { test, before, after, beforeEach, afterEach } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { chromium } = require("playwright-core");
+
+const APP = "http://tarkov.test/";
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+let browser, page;
+
+before(async () => {
+  const exe = process.env.CHROME_PATH;
+  browser = await chromium.launch(exe ? { executablePath: exe } : { channel: "chrome" });
+});
+after(() => browser?.close());
+
+beforeEach(async () => {
+  page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  // Serve only the app. Item data and wiki calls fail, so results never depend on other sites.
+  await page.route("**/*", r => r.request().url() === APP ? r.fulfill({ contentType: "text/html", body: html }) : r.abort());
+  await page.goto(APP);
+});
+afterEach(() => page?.close());
+
+const card = () => page.locator("#card").innerText();
+const search = async text => { await page.fill("#q", text); return card(); };
+
+// ---- Ammo search ----
+
+for (const [typed, expected] of [
+  ["m855", "M855, 5.56x45, pen 31"],        // exact name beats M855A1, which pens more
+  ["M855A1", "M855A1, 5.56x45, pen 44"],    // capitals
+  ["545 ps", "PS, 5.45x39, pen 28"],        // caliber without the dot, plus name
+  ["ps 7.62x39 ammo", "PS, 7.62x39, pen 35"], // filler words, any order
+  ["mosin snb", "SNB, 7.62x54R, pen 62"],   // gun nickname
+  ["igolnk", "PPBS Igolnik, 5.45x39, pen 62"], // typo
+]) test(`ammo search: "${typed}" finds ${expected}`, async () => {
+  assert.ok((await search(typed)).includes(expected), `card says: ${await card()}`);
+});
+
+test("ammo search: an unknown round says there is no match", async () => {
+  await page.fill("#q", "zzzzzz");
+  assert.match(await page.locator("#out").innerText(), /No match/);
+  assert.equal(await page.locator("#card").count(), 0);
+});
+
+// ---- Ammo tiers ----
+
+test("ammo tiers: penetration decides the tier, at each cutoff", async () => {
+  const tiers = await page.evaluate(() => [45, 44, 35, 34, 25, 24].map(p => auto({ c: "test", n: "test", p })));
+  assert.deepEqual(tiers, ["g", "b", "b", "y", "y", "r"]);
+});
+
+test("ammo tiers: high damage buckshot is average despite low penetration", async () => {
+  assert.match(await search("12g 7mm buckshot"), /^AVERAGE/);
+  assert.match(await search("12g 5.25mm buckshot"), /^SELL/);
+});
+
+test("ammo tiers: a tier you pick shows at once and survives a reload", async () => {
+  assert.match(await search("m855"), /^BEN IS USING THIS/);
+  await page.locator(".set").getByRole("button", { name: "TOP TIER" }).click();
+  assert.match(await card(), /^TOP TIER[\s\S]*\(your tier\)/);
+  await page.reload();
+  assert.match(await search("m855"), /^TOP TIER[\s\S]*\(your tier\)/);
+});
+
+test("ammo tiers: Reset goes back to the normal tier", async () => {
+  await page.evaluate(() => localStorage.setItem("tiers", JSON.stringify({ "5.56x45|M855": "g" })));
+  await page.reload();
+  assert.match(await search("m855"), /^TOP TIER/);
+  await page.locator(".set").getByRole("button", { name: "Reset" }).click();
+  assert.match(await card(), /^BEN IS USING THIS/);
+  await page.reload();
+  assert.match(await search("m855"), /^BEN IS USING THIS/);
+});
+
+// ---- Game logs ----
+// Made-up logs holding only the parts the app reads.
+
+const mode = (time, name) => `${time}|Info|application|Session mode: ${name}\n`;
+const raid = (time, map) => `${time}|Info|application|TRACE-NetworkGameCreate 'Location: ${map}, Sid: x'\n`;
+const quest = (time, type, id) => `${time}|Info|push-notifications|Got notification | ChatMessageReceived\n` +
+  JSON.stringify({ type: "new_message", message: { type, templateId: id + " 0" } }, null, 2) + "\n";
+const START = 10, FAIL = 11, DONE = 12;
+const read = files => page.evaluate(list => readLogs(list.map(([name, text]) => new File([text], name))), files);
+
+test("game logs: keeps the latest state of each task, even when files arrive out of order", async () => {
+  const got = await read([
+    ["push-notifications_001.log", quest("2026-12-28 11:00:00.000", DONE, "taskA")],
+    ["application_000.log", mode("2026-12-28 09:00:00.000", "PvpSeason") + raid("2026-12-28 09:30:00.000", "bigmap")],
+    ["push-notifications_000.log", quest("2026-12-28 10:00:00.000", START, "taskA") +
+      quest("2026-12-28 10:01:00.000", START, "taskB") + quest("2026-12-28 10:02:00.000", FAIL, "taskC")],
+  ]);
+  assert.deepEqual(got.state, { taskA: DONE, taskB: START, taskC: FAIL });
+  assert.deepEqual(got.raided, ["bigmap"]);
+});
+
+test("game logs: ignores other modes and anything before the season", async () => {
+  const got = await read([
+    ["application.log", mode("2026-12-20 09:00:00.000", "PvpSeason") + raid("2026-12-20 09:30:00.000", "woods") +
+      mode("2026-12-28 09:00:00.000", "Regular") + raid("2026-12-28 09:30:00.000", "shoreline")],
+    ["notifications.log", quest("2026-12-20 10:00:00.000", DONE, "tooEarly") + quest("2026-12-28 10:00:00.000", DONE, "regular")],
+  ]);
+  assert.deepEqual(got.state, {});
+  assert.deepEqual(got.raided, []);
+});
+
+test("game logs: skips damaged entries, ordinary messages and other files", async () => {
+  const got = await read([
+    ["application.log", mode("2026-12-28 09:00:00.000", "PvpSeason")],
+    ["notifications.log", "2026-12-28 10:00:00.000|ChatMessageReceived\n{ cut off }\n" +
+      quest("2026-12-28 10:01:00.000", 1, "chat") + quest("2026-12-28 10:02:00.000", DONE, "good")],
+    ["errors.log", quest("2026-12-28 10:03:00.000", DONE, "wrongFile")],
+  ]);
+  assert.deepEqual(got.state, { good: DONE });
+});
+
+test("game logs: choosing a Logs folder reports what it found", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tarkov-logs-"));
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  fs.mkdirSync(path.join(dir, "log_1"));
+  fs.writeFileSync(path.join(dir, "log_1", "application.log"), mode("2026-12-28 09:00:00.000", "PvpSeason"));
+  fs.writeFileSync(path.join(dir, "log_1", "notifications.log"),
+    quest("2026-12-28 10:00:00.000", DONE, "taskA") + quest("2026-12-28 10:01:00.000", START, "taskB"));
+  await page.locator("input[webkitdirectory]").setInputFiles(dir);
+  await page.locator("#am").filter({ hasText: "Found 1 completed and 1 active" }).waitFor();
+});
