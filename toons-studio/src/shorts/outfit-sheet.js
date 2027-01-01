@@ -53,3 +53,23 @@ export function lineup() {
     .forEach((o, i) => at(75 + i * 154, 690, 0.64, () => drawCharacter(o, ready())));
   g.restore();
 }
+
+// Ben's current hair on the left and the flatter version on the right: close up, whole body and from behind.
+export function benHair() {
+  g.save();
+  back();
+  line([[W / 2, 0], [W / 2, H]], 3, '#77756e');
+  ['ben', 'benTrim'].forEach((head, i) => {
+    const o = dress('ben', {head}), x = i * W / 2;
+    g.save();
+    g.beginPath();
+    g.rect(x + 2, 0, 316, 590);
+    g.clip();
+    at(x + 120, 1330, 2.7, () => drawCharacter(o, ready()));
+    g.restore();
+    at(x + 400, 330, 0.66, () => drawCharacter(o, ready()));
+    at(x + 560, 330, 0.66, () => drawCharacterBack(o, backPose(walk(0.2), 0.2, {running: 0})));
+    at(x + 470, 690, 0.66, () => drawCharacter(o, run(0.1), {grit: true}));
+  });
+  g.restore();
+}
