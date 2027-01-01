@@ -1,0 +1,10 @@
+{
+  "name": "tarkov-helper-checks",
+  "private": true,
+  "scripts": {
+    "test": "node --test app.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0"
+  }
+}
