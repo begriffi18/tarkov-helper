@@ -60,15 +60,3 @@ export function akm(gun) {
   } else line([[-20, 2], [38, 2]], 1.8, EDGE);
   g.restore();
 }
-
-// Every gun a character can hold, by name. Points are in the gun's own drawing space (top of the grip at 0,0, muzzle
-// along +x, AKM scale): grip and handguard are where the two hands go, muzzle is where the flash and bullets start,
-// butt goes to the shoulder. hold is 'long', or 'pistol' for guns held out in front with both hands on the grip.
-// draw takes the gun pose above, mag draws a loose magazine centred on a point.
-export const GUNS = {
-  akm: {name: 'AKM', hold: 'long', draw: akm, mag: akmMag, ...AKM},
-};
-// A gun pose says which gun it is with kind. Without one it is an AKM.
-export const gunSpec = (gun) => GUNS[(typeof gun === 'string' ? gun : gun?.kind) ?? 'akm'];
-export const drawGun = (gun) => gunSpec(gun).draw(gun);
-export const drawMag = (kind, p, ang) => gunSpec(kind).mag?.(p, ang);
