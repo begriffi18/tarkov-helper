@@ -1,5 +1,5 @@
 import React, {useLayoutEffect, useRef} from 'react';
-import {registerRoot, Composition, AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
+import {registerRoot, Composition, AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {setCtx} from './lib/draw.js';
 import {draw as benVsSanta, DUR as benVsSantaSeconds} from './shorts/001-ben-vs-santa/short.js';
 import {draw as motionTest, DUR as motionSeconds, poses} from './shorts/motion-test.js';
@@ -9,7 +9,7 @@ import {draw as scavDeathTest, DUR as scavDeathSeconds, deathSheet, scavSheet} f
 const FPS = 60;
 
 // Functions can't travel through Remotion's props, so each short gets its own component.
-const cartoon = (draw) => () => {
+const cartoon = (draw, sound) => () => {
   const ref = useRef(null);
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
@@ -19,11 +19,12 @@ const cartoon = (draw) => () => {
     setCtx(g);
     draw(frame / fps);
   }, [frame, fps]);
-  return React.createElement(AbsoluteFill, null, React.createElement('canvas', {ref, width, height}));
+  return React.createElement(AbsoluteFill, null, React.createElement('canvas', {ref, width, height}),
+    sound && React.createElement(Audio, {src: staticFile(sound)}));
 };
 
 // Add one line here for each new short.
-const SHORTS = [{id: 'ben-vs-santa', component: cartoon(benVsSanta), seconds: benVsSantaSeconds},
+const SHORTS = [{id: 'ben-vs-santa', component: cartoon(benVsSanta, 'ben-vs-santa.wav'), seconds: benVsSantaSeconds},
   {id: 'ben-walk-run-test', component: cartoon(motionTest), seconds: motionSeconds},
   {id: 'ben-forest-run-test', component: cartoon(forestRun), seconds: forestRunSeconds},
   {id: 'ben-pose-sheet', component: cartoon(poses), seconds: 1},

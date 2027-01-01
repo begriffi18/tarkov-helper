@@ -40,7 +40,7 @@ someone else's artwork, so git ignores them here. Never commit voice recordings 
 
 ## Next ideas
 - A proper character skeleton with reusable walk, run, shoot and talk motions.
-- Then sound: voices, effects, music.
+- Then voices and music. Effects are in.
 
 ## Motion
 - src/characters/skeleton.js holds Ben's bones and the walk and run cycles.
@@ -61,3 +61,10 @@ someone else's artwork, so git ignores them here. Never commit voice recordings 
   stays inside their outline.
 - src/sets/forest.js holds the path, the forest clearing, trunks and the fallen log.
 - Ben vs Santa is split: short.js (village), forest.js (second half), cast.js (shared).
+
+## Sound
+- No sound files: src/lib/sfx.js makes every effect in code (shots, hits, steps, cloth, gun handling, wind, fire).
+- src/shorts/NNN-name/sound.js is the cue list. It reads its times from the animation, so retiming a scene
+  retimes its sound. Steps come from the walk and run cycles, not from a particular character.
+- "npm run sound" mixes it to public/ben-vs-santa.wav. Start Studio and Render Video do this first.
+- Effects only for now. Voice lines come next, as their own Audio track in src/index.js over the effects.
