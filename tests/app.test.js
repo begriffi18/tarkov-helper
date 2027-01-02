@@ -41,6 +41,16 @@ for (const [typed, expected] of [
   assert.ok((await search(typed)).includes(expected), `card says: ${await card()}`);
 });
 
+test("ammo damage: shown next to pen on the card and in the ranked list", async () => {
+  assert.ok((await search("m855")).includes("pen 31, damage 54"), `card says: ${await card()}`);
+  assert.match(await page.locator("#out .row.on").innerText(), /pen 31 · dmg 54/);
+  assert.ok((await search("12g 7mm buckshot")).includes("pen 3, damage 8×39"), `card says: ${await card()}`);
+});
+
+test("ammo damage: every round has one", async () => {
+  assert.deepEqual(await page.evaluate(() => A.filter(a => !/^(\d+×)?\d+$/.test(a.d) || !(a.p > 0)).map(a => a.c + " " + a.n)), []);
+});
+
 test("ammo search: an unknown round says there is no match", async () => {
   await page.fill("#q", "zzzzzz");
   assert.match(await page.locator("#out").innerText(), /No match/);

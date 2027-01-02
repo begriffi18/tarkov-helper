@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Tarkov Ammo Check</title>
-<meta name="claude:search" content="A quick ammo and item lookup for Escape from Tarkov, with wiki links for items. Type a round to see its caliber, penetration and a color-coded keep or sell verdict, ranked against the rest of its caliber. Verdicts can be overridden. Also known as an ammo chart or ammo tier list.">
+<meta name="claude:search" content="A quick ammo and item lookup for Escape from Tarkov, with wiki links for items. Type a round to see its caliber, penetration, damage and a color-coded keep or sell verdict, ranked against the rest of its caliber. Verdicts can be overridden. Also known as an ammo chart or ammo tier list.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#eef0ea;--ink:#1d211b;--mute:#5c6356;--box:#fff}
@@ -54,37 +54,38 @@ aside h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var
 </style></head><body><main>
 <header><nav aria-label="Menu"><button id="t1" class="sel">Ammo</button><button id="t2">Items</button><button id="t3">Tasks</button><button id="t4">Recommendations</button><button id="t5">Toons</button></nav><div id="am" role="status"></div><label id="seasonbox">Season <select id="season"></select></label><label id="themebox">Theme <select id="theme"></select></label><button id="arefresh">⟳ Refresh from game logs</button></header>
 <div id="ammo"><div class="legend"><span class="g">Top tier · pen 45+</span><span class="b">Average · 35–44</span><span class="y">Ben is using this · 25–34</span><span class="r">Sell · under 25</span></div><div class="two"><section><h2 class="h">Look up a round or a gun</h2><input id="q" placeholder="Type ammo: bp, m855, 545 ps" autocomplete="off" aria-label="Search ammo">
-<input id="gq" placeholder="Or type a gun: m4a1, ak74, mp133" autocomplete="off" aria-label="Search guns"><div id="gout"></div><div id="out"></div><p>Enter selects your text, so just type the next round. Pen values checked against tarkov.dev on 30 December 2026.</p></section><section><div class="box"><h2>Check a stash screenshot</h2><p>In game press Win+Shift+S, drag around your ammo, then press Ctrl+V here. Click a colored box for details.</p><input id="shotfile" type="file" accept="image/*" aria-label="Choose a screenshot"><div id="sstat" role="status"></div><canvas id="shot" hidden></canvas><div id="sinfo"></div></div></section></div></div>
+<input id="gq" placeholder="Or type a gun: m4a1, ak74, mp133" autocomplete="off" aria-label="Search guns"><div id="gout"></div><div id="out"></div><p>Enter selects your text, so just type the next round. Dmg is damage per shot; 8×39 means 8 pellets of 39 each. Pen and damage checked against tarkov.dev on 2 January 2027.</p></section><section><div class="box"><h2>Check a stash screenshot</h2><p>In game press Win+Shift+S, drag around your ammo, then press Ctrl+V here. Click a colored box for details.</p><input id="shotfile" type="file" accept="image/*" aria-label="Choose a screenshot"><div id="sstat" role="status"></div><canvas id="shot" hidden></canvas><div id="sinfo"></div></div></section></div></div>
 <div id="active" hidden><h2 class="h">Story</h2><p>Tour comes first. Click a step to see what to do and where. Refresh ticks the Tour steps your raids prove; tick anything else yourself.</p><div id="story"></div><h2 class="h side">Side quests</h2><p>Pick a map on the left, then click a task for what to do and pictures. Press Refresh after a raid.</p><div class="cols"><aside><h2>Location</h2><div id="places"></div></aside><div id="alist"></div></div><p>Your logs show which tasks are active, not how far along each objective is.</p></div>
 <div id="items" hidden><h2 class="h">Should I keep this item?</h2><p>Shows who sells it, which tasks, hideout upgrades, barters and crafts use it, and who pays the most.</p><input id="iq" placeholder="Type an item: desmond cd" autocomplete="off" aria-label="Search items"><div id="iout"></div><p id="st"></p><details id="hide" class="box" hidden><summary>My hideout: <span id="hcount"></span></summary><p>Tick the upgrades you’ve built and item advice stops counting them. Ticking a level ticks the ones below it. Saved in this browser.</p><div id="hlist"></div></details><p>Tasks your game logs show as finished are ignored. Partial hand-ins aren’t counted. Prices and barters may differ on a seasonal character.</p></div>
 <div id="rec" hidden><h2 class="h">Loadouts from traders</h2><p>Set your loyalty levels and the loadouts update.</p><div class="box"><h2>Your levels</h2><div id="levels"><label>PMC level (for tasks) <input id="lvl" type="number" min="1" max="79"></label></div></div><div id="loads"></div><p>Cash offers from traders at your loyalty levels, using this season’s trader prices from tarkov.dev. Offers locked behind a task count only once your logs show it finished. Trader stock limits and repair costs aren’t included, and attachments are only what the sold build comes with.</p></div>
 <div id="toons" hidden><h2 class="h">Ben vs Santa</h2><p>One minute, with sound. Bloody.</p><video id="toon" controls playsinline preload="none" poster="toons/ben-vs-santa.jpg" src="toons/ben-vs-santa.mp4" aria-label="Ben vs Santa cartoon"></video></div>
 </main><script>
-const D={"5.45x39":"PPBS Igolnik:62,BS:54,BP:45,7N40:42,BT:37,PP:34,PS:28,FMJ:24,T:20,US:17,SP:15,PRS:13,HP:9",
-"5.56x45":"SSA AP:57,M995:53,M855A1:44,M856A1:38,SOST (MK 318):33,M855:31,FMJ:23,M856:18,RRLP:11,HP:7,Warmageddon:3",
-"7.62x39":"MAI AP:58,BP:47,PP:41,PS:35,T-45M1:30,US:29,FMJ:26,SP:20,HP:15",
-"7.62x51":"M993:65,M61:60,M80A1:55,M80:43,M62:42,BCP FMJ:37,TCW SP:30,Ultra Nosler:15",
-"7.62x54R":"BS:70,SNB:62,BT:55,PS:45,LPS:42,T-46M:41,FMJ:36,SP BT:31,HP BT:26",
-"9x39":"BP:54,SP-6:48,PAB-9:43,SPP:35,SP-5:28,FMJ:17",
-".300 Blackout":"AP:48,CBJ:43,M62:36,BCP FMJ:30,V-Max:20,Whisper:14",
-".366 TKM":"AP-M:42,EKO:30,FMJ:23,Geksa:14",
-"5.8x42":"DVC12:52,DVX12:47,DBP191:39,DBX95:33","6.8x51":"Hybrid:47,FMJ:36",
-".338 Lapua":"AP:79,FMJ:47,UCW:32,TAC-X:18",".308 ME":".308 ME:42,LOKT:24",
-"9.3x64":"7N33:56,FMJ:44,SP:37",".50 BMG":"M903 SLAP:115,M33:56,M21:45,HP:34",
-"12.7x55":"PS12B:46,PS12:28,PS12A:10",
-"4.6x30":"AP SX:53,FMJ SX:40,JSP SX:32,Subsonic SX:23,Action SX:18",
-"5.7x28":"SS190:42,SS201:30,L191:38,SB193:24,SS197SR:20,SS198LF:17,R37.X:14,R37.F:8",
-"9x19":"PBP:41,AP 6.3:30,Pst:20,M882:18,Green Tracer:14,Luger CCI:10,PSO:10,QuakeMaker:8,RIP:2",
-"9x18":"PBM:28,PstM:24,BZhT:18,RG028:13,Pst:12,PPT:8,PPe:7,PRS:6,PS PPO:6,PSO:5,P:5,PSV:3,SP7:2,SP8:1",
-".45 ACP":"AP:38,Match FMJ:25,Lasermatch:19,Hydra-Shok:13,RIP:3",
-".50 AE":"FMJ Bull:57,FMJ:40,Copper Solid:33,Hawk JSP:26,JHP:12",
-".357":"FMJ:35,JHP:24,HP:18,SP:12",
-"9x21":"7N42:38,BT:32,7U4:27,PS:22,P:18,PE:15",
-"7.62x25 TT":"M995:37,M855A1:31,M856A1:27,Pst:25,PT:18,P gl:14,AKBS:12,FMJ43:11,LRN:8,LRNPC:7",
-"12 gauge":"AP-20:37,Flechette:31,.50 BMG slug:26,Piranha:24,FTX slug:20,Poleva-6u:20,Dual Sabot:17,Poleva-3:17,Lead slug:15,Copper Sabot:14,Grizzly 40:12,SuperFormance:5,6.5mm Express buckshot:3,7mm buckshot:3,8.5mm Magnum buckshot:2,RIP:2,5.25mm buckshot:1",
-"20 gauge":"TSS AP:30,Dangerous Game:25,Flechette:24,Poleva-6u:17,Star slug:16,Poleva-3:14,Devastator:5,Buckshot:3",
-"23x75":"Barrikada:39,Shrapnel-10:11,Shrapnel-25:10"};
-const A=[];for(const c in D)for(const s of D[c].split(",")){const i=s.lastIndexOf(":");A.push({c,n:s.slice(0,i),p:+s.slice(i+1)})}
+// Each round is name:pen:damage. Shells with several pellets list damage as pellets x damage each.
+const D={"5.45x39":"PPBS Igolnik:62:37,BS:54:45,BP:45:48,7N40:42:55,BT:37:54,PP:34:51,PS:28:56,FMJ:24:55,T:20:59,US:17:65,SP:15:67,PRS:13:70,HP:9:76",
+"5.56x45":"SSA AP:57:38,M995:53:42,M855A1:44:49,M856A1:38:52,SOST (MK 318):33:53,M855:31:54,FMJ:23:57,M856:18:60,RRLP:11:72,HP:7:79,Warmageddon:3:88",
+"7.62x39":"MAI AP:58:53,BP:47:58,PP:41:59,PS:35:61,T-45M1:30:65,US:29:56,FMJ:26:63,SP:20:68,HP:15:80",
+"7.62x51":"M993:65:70,M61:60:73,M80A1:55:75,M80:43:80,M62:42:82,BCP FMJ:37:83,TCW SP:30:85,Ultra Nosler:15:105",
+"7.62x54R":"BS:70:72,SNB:62:75,BT:55:78,PS:45:84,LPS:42:81,T-46M:41:82,FMJ:36:84,SP BT:31:92,HP BT:26:102",
+"9x39":"BP:54:58,SP-6:48:60,PAB-9:43:62,SPP:35:68,SP-5:28:71,FMJ:17:75",
+".300 Blackout":"AP:48:51,CBJ:43:58,M62:36:54,BCP FMJ:30:60,V-Max:20:72,Whisper:14:90",
+".366 TKM":"AP-M:42:90,EKO:30:73,FMJ:23:98,Geksa:14:110",
+"5.8x42":"DVC12:52:46,DVX12:47:48,DBP191:39:53,DBX95:33:57","6.8x51":"Hybrid:47:72,FMJ:36:80",
+".338 Lapua":"AP:79:115,FMJ:47:122,UCW:32:142,TAC-X:18:196",".308 ME":".308 ME:42:80,LOKT:24:96",
+"9.3x64":"7N33:56:108,FMJ:44:115,SP:37:129",".50 BMG":"M903 SLAP:115:160,M33:56:190,M21:45:220,HP:34:260",
+"12.7x55":"PS12B:46:102,PS12:28:115,PS12A:10:165",
+"4.6x30":"AP SX:53:35,FMJ SX:40:43,JSP SX:32:46,Subsonic SX:23:52,Action SX:18:65",
+"5.7x28":"SS190:42:47,SS201:30:55,L191:38:51,SB193:24:52,SS197SR:20:64,SS198LF:17:70,R37.X:14:78,R37.F:8:98",
+"9x19":"PBP:41:44,AP 6.3:30:52,Pst:20:54,M882:18:56,Green Tracer:14:58,Luger CCI:10:70,PSO:10:59,QuakeMaker:8:85,RIP:2:102",
+"9x18":"PBM:28:40,PstM:24:58,BZhT:18:53,RG028:13:65,Pst:12:50,PPT:8:59,PPe:7:61,PRS:6:58,PS PPO:6:55,PSO:5:54,P:5:50,PSV:3:69,SP7:2:77,SP8:1:67",
+".45 ACP":"AP:38:66,Match FMJ:25:72,Lasermatch:19:76,Hydra-Shok:13:100,RIP:3:130",
+".50 AE":"FMJ Bull:57:113,FMJ:40:85,Copper Solid:33:94,Hawk JSP:26:122,JHP:12:147",
+".357":"FMJ:35:70,JHP:24:88,HP:18:99,SP:12:108",
+"9x21":"7N42:38:49,BT:32:52,7U4:27:53,PS:22:59,P:18:65,PE:15:80",
+"7.62x25 TT":"M995:37:32,M855A1:31:34,M856A1:27:36,Pst:25:50,PT:18:55,P gl:14:58,AKBS:12:58,FMJ43:11:60,LRN:8:64,LRNPC:7:66",
+"12 gauge":"AP-20:37:164,Flechette:31:8x25,.50 BMG slug:26:197,Piranha:24:10x25,FTX slug:20:183,Poleva-6u:20:150,Dual Sabot:17:2x85,Poleva-3:17:140,Lead slug:15:167,Copper Sabot:14:206,Grizzly 40:12:190,SuperFormance:5:220,6.5mm Express buckshot:3:9x35,7mm buckshot:3:8x39,8.5mm Magnum buckshot:2:8x50,RIP:2:265,5.25mm buckshot:1:8x37",
+"20 gauge":"TSS AP:30:155,Dangerous Game:25:143,Flechette:24:8x20,Poleva-6u:17:135,Star slug:16:154,Poleva-3:14:120,Devastator:5:198,Buckshot:3:8x25",
+"23x75":"Barrikada:39:192,Shrapnel-10:11:8x87,Shrapnel-25:10:8x78"};
+const A=[];for(const c in D)for(const s of D[c].split(",")){const [n,p,d]=s.split(":");A.push({c,n,p:+p,d:d.replace("x","×")})}
 const L={g:"TOP TIER",b:"AVERAGE",y:"BEN IS USING THIS",r:"SELL"};
 let mine={};try{mine=JSON.parse(localStorage.getItem("tiers"))||{}}catch(e){}
 const key=a=>a.c+"|"+a.n,good=a=>a.c==="12 gauge"&&/^(7mm|8\.5mm) /.test(a.n),auto=a=>good(a)?"b":a.p>=45?"g":a.p>=35?"b":a.p>=25?"y":"r",tier=a=>mine[key(a)]||auto(a);
@@ -104,12 +105,12 @@ function search(){
  if(w.length&&!hits.length)hits=match(true);
  hits.sort((a,b)=>score(a)-score(b)||b.p-a.p);
  pick=hits[0]||null;draw()}
-function row(a,label){const b=el("button","","row "+tier(a)+(a===pick?" on":""),()=>{pick=a;draw()});const nameBox=el("span",label);if(a.offers)nameBox.append(el("small",shop(a.offers),"shop"));b.append(nameBox,el("span","pen "+a.p),el("span",L[tier(a)]));return b}
+function row(a,label){const b=el("button","","row "+tier(a)+(a===pick?" on":""),()=>{pick=a;draw()});const nameBox=el("span",label);if(a.offers)nameBox.append(el("small",shop(a.offers),"shop"));b.append(nameBox,el("span","pen "+a.p+" · dmg "+a.d),el("span",L[tier(a)]));return b}
 function draw(){
  out.textContent="";
  if(!pick){if(q.value.trim())out.append(el("p","No match. Try a shorter name."));return}
  const card=el("div","",tier(pick));card.id="card";
- card.append(el("strong",L[tier(pick)]),el("div",pick.n+", "+pick.c+", pen "+pick.p+(mine[key(pick)]?" (your tier)":"")));
+ card.append(el("strong",L[tier(pick)]),el("div",pick.n+", "+pick.c+", pen "+pick.p+", damage "+pick.d+(mine[key(pick)]?" (your tier)":"")));
  if(good(pick))card.append(el("div","High damage: good on unarmored targets and legs, poor against armor."));
  if(pick.offers)card.append(el("div",shop(pick.offers,true)));
  out.append(card);
@@ -614,7 +615,7 @@ let spin=0;
 function pairs(test,count){return options("gun",g=>!/toy|flare|signal/i.test(g.name)&&test(g)).map(x=>{const r=rounds_(calOf(x.g.cal,x.g.name));if(!r.length)return null;
   const good=r.filter(v=>rank(v.a)<3).sort((a,b)=>a.price-b.price),ammo=good[0]||r.sort((a,b)=>b.a.p-a.a.p||a.price-b.price)[0];
   return {gun:x,ammo,ok:!!good.length,total:x.price+ammo.price*count}}).filter(Boolean).sort((a,b)=>b.ok-a.ok||a.total-b.total)}
-const gunSlots=(c,count)=>[["Weapon",c&&c.gun],["Ammo ("+count+" rounds)",c&&{g:{name:c.ammo.a.c+" "+c.ammo.a.n},o:c.ammo.o,price:c.ammo.price*count,extra:"pen "+c.ammo.a.p+", "+L[tier(c.ammo.a)]}]];
+const gunSlots=(c,count)=>[["Weapon",c&&c.gun],["Ammo ("+count+" rounds)",c&&{g:{name:c.ammo.a.c+" "+c.ammo.a.n},o:c.ammo.o,price:c.ammo.price*count,extra:"pen "+c.ammo.a.p+", damage "+c.ammo.a.d+", "+L[tier(c.ammo.a)]}]];
 const meds=()=>[["Med kit",options("medkit")[0]],["Painkiller",options("painkiller")[0]]];
 const vests=min=>options("armor").filter(x=>x.cls>=min),rigs=()=>options("rig",g=>!g.offers.some(o=>o.cls>0)),
  smallPacks=()=>options("backpack",g=>g.cap>=8&&g.cap<=22);
